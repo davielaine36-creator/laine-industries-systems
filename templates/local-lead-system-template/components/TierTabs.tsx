@@ -15,6 +15,9 @@ export function TierTabs({ tier }: { tier: Tier }) {
     return (
       <Link
         href={`/tier?set=${key}&next=${next}`}
+        // /tier is a route handler that sets the tier cookie. Disable prefetch so
+        // Next.js doesn't flip the tier on its own when the link is in view.
+        prefetch={false}
         aria-current={active ? "true" : undefined}
         className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
           active ? "bg-surface2 text-ink shadow-sm" : "text-muted hover:text-ink"

@@ -28,6 +28,8 @@ export function GrowthGate({
       </p>
       <Link
         href={`/tier?set=growth&next=${next}`}
+        // /tier is a route handler that sets the tier cookie — don't prefetch it.
+        prefetch={false}
         className="mt-6 inline-flex rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
       >
         Switch to Growth

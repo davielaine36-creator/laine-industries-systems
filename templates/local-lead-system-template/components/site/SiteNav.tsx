@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { business } from "@/config/business";
 import { ButtonLink } from "@/components/ui/Button";
+import { MobileNav } from "@/components/site/MobileNav";
 
 const links = [
   { href: "/", label: "Home" },
@@ -11,7 +12,7 @@ const links = [
 
 export function SiteNav() {
   return (
-    <header className="border-b border-line">
+    <header className="relative border-b border-line">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
         <Link href="/" className="text-lg font-bold text-ink">
           {business.name}
@@ -27,7 +28,12 @@ export function SiteNav() {
             </Link>
           ))}
         </div>
-        <ButtonLink href="/request-quote">Request a Quote</ButtonLink>
+        <div className="flex items-center gap-3">
+          <ButtonLink href="/request-quote" className="hidden sm:inline-flex">
+            Request a Quote
+          </ButtonLink>
+          <MobileNav links={links} />
+        </div>
       </nav>
     </header>
   );

@@ -13,6 +13,10 @@ export function ModeTabs({ demo }: { demo: boolean }) {
   const tab = (enable: 0 | 1, label: string, active: boolean) => (
     <Link
       href={`/demo?enable=${enable}&next=${next}`}
+      // /demo is a route handler that sets/clears the demo cookie. Without this,
+      // Next.js prefetches the "Live" link and silently clears the demo cookie,
+      // bouncing demo sessions to /login on dashboard sub-pages.
+      prefetch={false}
       aria-current={active ? "true" : undefined}
       className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
         active ? "bg-surface2 text-ink shadow-sm" : "text-muted hover:text-ink"
