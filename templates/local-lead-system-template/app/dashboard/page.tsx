@@ -1,144 +1,90 @@
 import Link from "next/link";
 import { getLeads, getTestimonials } from "@/lib/queries";
-import { getTier } from "@/lib/tier";
 import {
   todaysCommand,
-  revenueAtRisk,
-  openOpportunityValue,
   overdueFollowUps,
   estimateWaiting,
-  atRiskLeads,
   reviewsToRequest,
-  staleNewLeads,
 } from "@/lib/attention";
-import { recurringTasks } from "@/lib/growth";
-import { StatCard } from "@/components/dashboard/StatCard";
 import { TodaysCommand } from "@/components/dashboard/TodaysCommand";
+import { QuickCapture } from "@/components/dashboard/QuickCapture";
+import {
+  NeedsAttention,
+  type AttentionItem,
+} from "@/components/dashboard/NeedsAttention";
+import { SuggestedActions } from "@/components/dashboard/SuggestedActions";
 import { LeadTable } from "@/components/dashboard/LeadTable";
-import { formatCurrency } from "@/lib/utils";
 
+// LEVEL 1 — Owner Command View. The calm first screen: what needs my attention,
+// a place to capture updates, the assistant's suggestions, and a short activity
+// list. The dense metrics live one level down at /dashboard/operations.
 export default async function DashboardOverview() {
-  const tier = getTier();
   const [leads, testimonials] = await Promise.all([
     getLeads(),
     getTestimonials(),
   ]);
 
   const command = todaysCommand(leads, testimonials);
-  const atRiskValue = revenueAtRisk(leads);
 
-  const counts = {
-    newLeads: leads.filter((l) => l.status === "new").length,
-    needFollowUp: overdueFollowUps(leads).length,
-    estimates: estimateWaiting(leads).length,
-    booked: leads.filter((l) => l.status === "booked").length,
-    completed: leads.filter((l) => l.status === "completed").length,
-    reviews: reviewsToRequest(testimonials).length,
-    atRisk: atRiskLeads(leads).length,
-  };
+  const attention: AttentionItem[] = [
+    {
+      label: "New leads to contact",
+      count: leads.filter((l) => l.status === "new").length,
+      href: "/dashboard/leads?status=new",
+    },
+    {
+      label: "Follow-ups due",
+      count: overdueFollowUps(leads).length,
+      href: "/dashboard/follow-ups",
+    },
+    {
+      label: "Estimates waiting",
+      count: estimateWaiting(leads).length,
+      href: "/dashboard/follow-ups",
+    },
+    {
+      label: "Reviews to request",
+      count: reviewsToRequest(testimonials).length,
+      href: "/dashboard/reviews",
+    },
+  ];
 
-  const recent = leads.slice(0, 6);
+  const recent = leads.slice(0, 5);
 
   return (
     <div className="space-y-8">
-      {/* Top row: Today's Command + the Lost Money View side by side. */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <TodaysCommand lines={command.lines} focus={command.focus} />
-        </div>
+      <TodaysCommand lines={command.lines} focus={command.focus} />
 
-        <Link
-          href="/dashboard/follow-ups"
-          className="flex flex-col justify-between rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6 shadow-sm transition-colors hover:border-amber-500/40"
-        >
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-amber-300">
-              Potential revenue at risk
-            </p>
-            <p className="mt-3 text-4xl font-bold text-amber-200">
-              {formatCurrency(atRiskValue)}
-            </p>
-          </div>
-          <p className="mt-4 text-sm text-amber-300">
-            {counts.atRisk} open lead{counts.atRisk === 1 ? "" : "s"} could slip
-            away without follow-up.
-          </p>
-        </Link>
-      </div>
+      <QuickCapture />
 
-      {/* The operational scoreboard. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="New leads" value={counts.newLeads} />
-        <StatCard label="Needs follow-up" value={counts.needFollowUp} hint="Overdue" />
-        <StatCard label="Estimates sent" value={counts.estimates} />
-        <StatCard label="Booked jobs" value={counts.booked} />
-        <StatCard label="Completed jobs" value={counts.completed} />
-        <StatCard label="Reviews to request" value={counts.reviews} />
-        <StatCard label="At-risk leads" value={counts.atRisk} />
-        <StatCard
-          label="Open opportunity value"
-          value={formatCurrency(openOpportunityValue(leads))}
-        />
-      </div>
+      <NeedsAttention items={attention} />
 
-      {/* Growth-tier strip — only when the Growth tab is active. */}
-      {tier === "growth" && (
-        <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">
-            Growth
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Link
-              href="/dashboard/growth/insights"
-              className="rounded-xl border border-line bg-surface p-5 hover:border-brand"
-            >
-              <p className="text-sm text-muted">AI monthly insight</p>
-              <p className="mt-1 text-lg font-semibold text-ink">Ready to review</p>
-            </Link>
-            <Link
-              href="/dashboard/growth/recovery"
-              className="rounded-xl border border-line bg-surface p-5 hover:border-brand"
-            >
-              <p className="text-sm text-muted">Leads to recover</p>
-              <p className="mt-1 text-lg font-semibold text-ink">
-                {
-                  [
-                    ...leads.filter((l) =>
-                      ["lost", "follow_up_later"].includes(l.status),
-                    ),
-                    ...staleNewLeads(leads),
-                  ].filter(
-                    (l, i, a) => a.findIndex((x) => x.id === l.id) === i,
-                  ).length
-                }{" "}
-                to win back
-              </p>
-            </Link>
-            <Link
-              href="/dashboard/growth/tasks"
-              className="rounded-xl border border-line bg-surface p-5 hover:border-brand"
-            >
-              <p className="text-sm text-muted">Recurring tasks</p>
-              <p className="mt-1 text-lg font-semibold text-ink">
-                {recurringTasks.weekly.length} this week
-              </p>
-            </Link>
-          </div>
-        </section>
-      )}
+      <SuggestedActions />
 
-      {/* Recent activity. */}
+      {/* Recent activity — short list, not a full report. */}
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-ink">Recent leads</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            Recent Activity
+          </h2>
           <Link
             href="/dashboard/leads"
             className="text-sm text-brand hover:underline"
           >
-            View all
+            View all leads
           </Link>
         </div>
         <LeadTable leads={recent} />
+        <p className="mt-3 text-sm text-muted">
+          Want the full numbers?{" "}
+          <Link
+            href="/dashboard/operations"
+            className="font-medium text-brand hover:underline"
+          >
+            Open the Operations view
+          </Link>
+          .
+        </p>
       </section>
     </div>
   );

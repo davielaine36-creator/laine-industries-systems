@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import type { Tier } from "@/config/system";
 
 const coreItems = [
-  { href: "/dashboard", label: "Dashboard", exact: true },
+  { href: "/dashboard", label: "Today", exact: true },
+  { href: "/dashboard/operations", label: "Operations" },
   { href: "/dashboard/leads", label: "Leads" },
   { href: "/dashboard/follow-ups", label: "Follow-Ups" },
   { href: "/dashboard/customers", label: "Customers" },
