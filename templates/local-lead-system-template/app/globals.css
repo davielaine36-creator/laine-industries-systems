@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Defaults; overridden at runtime in app/layout.tsx from config/business.ts. */
+  --brand: 13 110 253;
+  --brand-dark: 10 88 202;
+  --brand-light: 219 234 254;
+}
+
+body {
+  @apply bg-white text-slate-900 antialiased;
+}
