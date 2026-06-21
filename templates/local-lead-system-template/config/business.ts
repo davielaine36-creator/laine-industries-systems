@@ -33,9 +33,10 @@ export const business: BusinessConfig = {
   email: "hello@example.com",
   city: "Springfield",
   colors: {
-    brand: "13 110 253", // blue-600-ish
-    brandDark: "10 88 202",
-    brandLight: "219 234 254",
+    // "R G B" strings. Default is a calm deep teal; set per client.
+    brand: "13 110 96",
+    brandDark: "11 92 80",
+    brandLight: "204 246 238",
   },
   services: [
     {

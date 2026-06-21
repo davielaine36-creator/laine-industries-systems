@@ -1,96 +1,118 @@
-# Local Lead System Template
+# Laine Local OS
 
-A reusable **v1 Local Business Lead Retention System** — a small-business "lead
-command center," not a giant CRM. Capture leads from a website form, store them
-in Supabase, manage them in an owner dashboard, and drive follow-ups + monthly
-reports with n8n. Built to be cloned and rebranded per client.
+**Lead retention & follow-up for local service businesses.** A calm, premium,
+dashboard-first operating system — not a giant CRM. It helps a small business
+*see every lead, every follow-up, and every missed opportunity before money
+slips away.*
 
-> Part of Laine Industries Systems. This is the reusable template; each client
-> is a customized deployment of it.
+Built as a reusable **Laine Industries Systems** template: clone it, rebrand it
+in one config file, and install it for many local clients.
+
+> The system brand is **Laine Local OS** (`config/system.ts`); the client's own
+> business identity lives in `config/business.ts`.
+
+## What makes it different — action-based, not data-based
+
+A normal CRM says "here are all your contacts." Laine Local OS says **"here are
+the 4 people you need to follow up with today."** Every screen answers one of:
+*what needs attention? who needs follow-up? what's at risk? what's next?*
+
+Two signature features on the home dashboard:
+
+- **Today's Command** — the few things to act on now, plus a recommended focus.
+- **Potential Revenue at Risk** ("Lost Money View") — estimated $ tied up in
+  open/overdue leads that could slip away.
 
 ## Stack
 
-- **Next.js** (App Router, TypeScript, Tailwind) — public site + owner dashboard
-- **Supabase** — Postgres database, Auth, Row Level Security
-- **Vercel** — hosting
-- **n8n** — automations (reminders, reports) — see `docs/n8n-workflows.md`
-- **Anthropic (Claude)** — AI lead summaries via a server route
-- **Sentry** — error tracking (optional, no-op without a DSN)
+Next.js (App Router, TS, Tailwind) · Supabase (DB, Auth, RLS) · Vercel ·
+n8n (automations) · Anthropic Claude (AI summaries) · Sentry (errors) · GitHub.
 
-## What it does (the user flow)
+## The flow
 
-1. A visitor submits the quote form on the public site.
-2. `/api/leads` saves the lead to Supabase, generates an **AI summary**
-   (summary, priority, recommended next step, draft reply), and creates a
+1. Visitor submits the quote form → `/api/leads` saves the lead, generates an
+   **AI summary** (summary, priority, next step, draft reply), creates a
    follow-up task.
-3. The lead appears in the owner dashboard, marked **New**.
-4. The owner updates status, adds notes, and sets a follow-up date.
-5. **n8n** sends new-lead notifications, daily follow-up reminders, stale-lead
+2. Lead appears in the dashboard, marked **New**.
+3. Owner updates status, adds notes, sets follow-up dates.
+4. **n8n** sends new-lead notifications, follow-up reminders, stale-lead
    warnings, review-request reminders, and a monthly report.
-6. **Sentry** watches for application errors.
+5. **Sentry** watches for errors.
 
-## The 5 parts
+## Navigation
 
-Public website · Lead capture form · Admin dashboard · Follow-up/reminder
-automation (n8n) · Monthly report.
+**Dashboard** · **Leads** · **Follow-Ups** · **Customers** · **Reviews** ·
+**Reports** · **Settings** — all behind owner auth, in a calm sidebar shell.
 
-## Pages
+**Public site:** `/` · `/services` · `/about` · `/contact` · `/request-quote`.
 
-**Public:** `/` · `/services` · `/about` · `/contact` · `/request-quote`
-**Dashboard (auth):** `/dashboard` · `/dashboard/leads` · `/dashboard/leads/[id]`
-· `/dashboard/tasks` · `/dashboard/reports` · `/settings`
+## Database (7 tables)
 
-## Database (5 tables)
+`businesses` · `leads` · `notes` · `tasks` · `testimonials` · `customers` ·
+`monthly_reports` — full schema + Row Level Security in
+[`supabase/schema.sql`](./supabase/schema.sql).
 
-`businesses` · `leads` · `notes` · `tasks` · `testimonials` — full schema with
-RLS in [`supabase/schema.sql`](./supabase/schema.sql).
+**Lead statuses:** New → Contacted → Estimate Sent → Booked → Completed · Lost ·
+Follow Up Later.
 
-**Lead statuses:** `new` → `contacted` → `estimate_sent` → `booked` →
-`completed` · `lost` · `follow_up_later`.
+## Demo Mode — one button
+
+Click **View demo** (on the login page, dashboard top bar, or Settings) and the
+entire system switches to realistic in-memory sample data — **no login, no
+database, no redeploy**. It's a cookie toggle; **Exit** turns it off. Pick the
+demo business with `NEXT_PUBLIC_DEMO_BUSINESS` (`detailing`, `medspa`,
+`security`, `cleaning`), or force demo deploy-wide with `NEXT_PUBLIC_DEMO_MODE=true`.
+Great for closing clients without touching real data.
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local      # fill in Supabase + business id
+cp .env.example .env.local      # fill in Supabase + business id (or just demo)
 # run supabase/schema.sql and supabase/seed.sql in Supabase
-npm run dev
+npm run dev                     # then click "View demo" to explore instantly
 ```
 
-Full instructions: **[`docs/setup.md`](./docs/setup.md)**.
-Rebranding for a new client: **[`docs/customization.md`](./docs/customization.md)**.
-Automations: **[`docs/n8n-workflows.md`](./docs/n8n-workflows.md)**.
+Full setup: **[`docs/setup.md`](./docs/setup.md)** · Rebrand for a client:
+**[`docs/customization.md`](./docs/customization.md)** · Automations:
+**[`docs/n8n-workflows.md`](./docs/n8n-workflows.md)** · Install checklist:
+**`/operations/client-install-checklist.md`** (repo root).
 
 ## Project structure
 
 ```
-app/                      Next.js App Router
+app/
   page.tsx, services/, about/, contact/, request-quote/   public site
   login/                  owner auth (Supabase email/password)
-  dashboard/              overview, leads, leads/[id], tasks, reports
-  settings/               account + business info
+  demo/                   the one-click demo toggle (route)
+  dashboard/              shell + Dashboard, Leads, Follow-Ups, Customers,
+                          Reviews, Reports, Settings
   api/leads/              public lead intake (+ AI summary, follow-up task)
   api/ai/summary/         regenerate a lead's AI summary (auth)
-  auth/signout/           sign out
-components/               UI, site chrome, QuoteForm, dashboard widgets
+components/               UI, site chrome, QuoteForm, dashboard widgets,
+                          TodaysCommand, Sidebar, DemoToggle
 config/business.ts        ← per-client branding/copy/services/colors
-lib/                      supabase clients, types, ai helper, utils
+config/system.ts          ← product identity (Laine Local OS)
+lib/                      supabase clients, queries (demo/live), attention
+                          logic, demo data, ai helper, types, utils
 supabase/                 schema.sql + seed.sql
 docs/                     setup, customization, n8n-workflows
 ```
 
 ## v1 scope
 
-**Included:** website, lead form, lead database, owner dashboard, status
-tracking, notes, follow-up dates, review tracker, monthly report, basic AI
-summary + draft reply, Sentry.
+**Included:** website, lead form, lead database, action-first dashboard, status
+tracking, notes, follow-up system, customers, review tracker, monthly report,
+AI summary + draft reply, demo mode, Sentry.
 
 **Not included (by design):** SMS, payment processing, complex booking, two-way
-email inbox, full CRM replacement, ads/SEO, custom mobile app.
+email inbox, full CRM, ads/SEO, custom mobile app, multi-tenant billing.
 
 ## Notes
 
-- AI is intentionally a small, useful moment — not the whole product. Leads
-  always save even if the AI step is skipped (no API key) or fails.
+- AI is a small, useful moment — not the main character. Leads always save even
+  if the AI step is skipped (no key) or fails.
 - Public submissions go through a server route using the Supabase service-role
-  key; the owner's data is isolated by RLS keyed on their login email.
+  key; owner data is isolated by RLS keyed on the login email.
+- Structured AI output uses a forced tool call (works across `@anthropic-ai/sdk`
+  versions), not the newer `output_config` param.

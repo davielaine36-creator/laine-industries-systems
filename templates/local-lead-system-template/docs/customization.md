@@ -59,9 +59,14 @@ upsells, not v1 scope.
 
 | You want to change… | Edit… |
 | --- | --- |
-| Brand colors, services, copy | `config/business.ts` |
+| Client branding, services, copy, colors | `config/business.ts` |
+| Product name / "Laine Local OS" identity | `config/system.ts` |
 | Lead statuses / task types | `lib/types.ts` (+ the `check` constraints in `supabase/schema.sql`) |
+| Attention rules (overdue, at-risk, Today's Command) | `lib/attention.ts` |
 | AI prompt / model | `lib/ai.ts` (model via `ANTHROPIC_MODEL`) |
+| Demo data / demo businesses | `lib/demo.ts` |
+| How screens read data (demo vs live) | `lib/queries.ts` |
 | Public form fields | `components/QuoteForm.tsx` + `app/api/leads/route.ts` |
-| Dashboard cards / metrics | `app/dashboard/page.tsx`, `app/dashboard/reports/page.tsx` |
+| Dashboard cards / Today's Command / Revenue at Risk | `app/dashboard/page.tsx`, `components/dashboard/TodaysCommand.tsx` |
+| Sidebar sections | `components/dashboard/Sidebar.tsx` |
 | Automations | `docs/n8n-workflows.md` (built in n8n, not the app) |

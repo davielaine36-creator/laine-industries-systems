@@ -1,56 +1,56 @@
 import Link from "next/link";
-import { business } from "@/config/business";
-import { createClient } from "@/lib/supabase/server";
-
-const navItems = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/leads", label: "Leads" },
-  { href: "/dashboard/tasks", label: "Tasks" },
-  { href: "/dashboard/reports", label: "Reports" },
-  { href: "/settings", label: "Settings" },
-];
+import { system } from "@/config/system";
+import { Sidebar } from "@/components/dashboard/Sidebar";
+import { DemoToggle } from "@/components/DemoToggle";
+import { getBusiness, getOwnerEmail, isDemoMode } from "@/lib/queries";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const demo = isDemoMode();
+  const [business, email] = await Promise.all([getBusiness(), getOwnerEmail()]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-stone-50">
+      {/* Top bar — Laine Local OS chrome + the active client's name. */}
+      <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/dashboard" className="font-bold text-slate-900">
-            {business.name}
-          </Link>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="hidden text-slate-500 sm:inline">
-              {user?.email}
-            </span>
-            <form action="/auth/signout" method="post">
-              <button className="text-slate-600 hover:text-slate-900">
-                Sign out
-              </button>
-            </form>
+          <div className="flex items-center gap-3">
+            <Link href="/dashboard" className="flex flex-col leading-tight">
+              <span className="text-sm font-semibold text-stone-900">
+                {business?.business_name ?? "Your Business"}
+              </span>
+              <span className="text-[11px] uppercase tracking-wider text-stone-400">
+                {system.name}
+              </span>
+            </Link>
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <DemoToggle active={demo} />
+            {!demo && (
+              <span className="hidden text-stone-500 sm:inline">{email}</span>
+            )}
+            {!demo && (
+              <form action="/auth/signout" method="post">
+                <button className="text-stone-600 hover:text-stone-900">
+                  Sign out
+                </button>
+              </form>
+            )}
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap rounded-t-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+
+      <div className="mx-auto max-w-6xl gap-8 px-4 py-6 md:flex">
+        {/* Sidebar */}
+        <aside className="md:w-52 md:flex-shrink-0">
+          <Sidebar />
+        </aside>
+        {/* Content */}
+        <main className="min-w-0 flex-1 pt-4 md:pt-0">{children}</main>
+      </div>
     </div>
   );
 }

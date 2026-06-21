@@ -1,9 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { DEMO_COOKIE } from "@/lib/demo-mode";
 
 // Refreshes the Supabase auth session on every request and guards the dashboard.
 // Called from the root middleware.ts.
 export async function updateSession(request: NextRequest) {
+  // Demo mode (env default or the one-click cookie) bypasses auth entirely so
+  // a prospect can click straight into a fully populated dashboard.
+  const demo =
+    process.env.NEXT_PUBLIC_DEMO_MODE === "true" ||
+    request.cookies.get(DEMO_COOKIE)?.value === "1";
+  if (demo) return NextResponse.next({ request });
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

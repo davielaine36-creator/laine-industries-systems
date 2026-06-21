@@ -117,6 +117,29 @@ export interface Testimonial {
   created_at: string;
 }
 
+export interface Customer {
+  id: string;
+  business_id: string;
+  lead_id: string | null;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  first_service: string | null;
+  lifetime_value: number | null;
+  last_job_at: string | null;
+  created_at: string;
+}
+
+export interface MonthlyReport {
+  id: string;
+  business_id: string;
+  // First day of the report month (YYYY-MM-01).
+  month: string;
+  metrics: Record<string, number>;
+  ai_summary: string | null;
+  created_at: string;
+}
+
 // Shape returned by the AI summarizer. All fields optional/nullable so a partial
 // or skipped result never blocks lead capture.
 export interface LeadAiResult {

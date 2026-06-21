@@ -1,6 +1,27 @@
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { isDemoMode } from "@/lib/demo-mode";
 import { summarizeLead } from "@/lib/ai";
+
+// Per-field length caps. These bound DB storage AND the tokens we send to the
+// AI summarizer, so an oversized submission can't bloat the table or amplify
+// Anthropic cost. NOTE: this template does not ship rate limiting / captcha —
+// for production, put a throttle or Turnstile in front of this route (see
+// docs/setup.md). It is the only anonymous, service-role-backed write path.
+const MAX = {
+  name: 200,
+  email: 254,
+  phone: 40,
+  service_requested: 120,
+  message: 5000,
+  source: 60,
+} as const;
+
+const clip = (v: unknown, max: number): string | null => {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  return t ? t.slice(0, max) : null;
+};
 
 // Public lead intake. Saves the lead via the service-role client (bypassing RLS
 // so the anonymous visitor can submit), generates an AI summary, and creates a
@@ -13,9 +34,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const name = (body.name as string | undefined)?.trim();
+  const name = clip(body.name, MAX.name);
   if (!name) {
     return NextResponse.json({ error: "Name is required." }, { status: 400 });
+  }
+
+  // In demo mode there's no database — accept the submission so the form's
+  // success state still demos, but don't persist anything.
+  if (isDemoMode()) {
+    return NextResponse.json({ ok: true, demo: true }, { status: 201 });
   }
 
   const businessId = process.env.NEXT_PUBLIC_BUSINESS_ID;
@@ -37,11 +64,11 @@ export async function POST(request: Request) {
 
   const lead = {
     name,
-    email: ((body.email as string) || "").trim() || null,
-    phone: ((body.phone as string) || "").trim() || null,
-    service_requested: ((body.service_requested as string) || "").trim() || null,
-    message: ((body.message as string) || "").trim() || null,
-    source: ((body.source as string) || "website").trim(),
+    email: clip(body.email, MAX.email),
+    phone: clip(body.phone, MAX.phone),
+    service_requested: clip(body.service_requested, MAX.service_requested),
+    message: clip(body.message, MAX.message),
+    source: clip(body.source, MAX.source) ?? "website",
   };
 
   // AI summary is best-effort — never block lead capture on it.

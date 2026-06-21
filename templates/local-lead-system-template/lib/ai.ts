@@ -2,8 +2,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { LeadAiResult, LeadPriority } from "./types";
 
 // Server-only. Generates a short summary, priority, recommended next step, and a
-// draft reply for an incoming lead, using the Anthropic Messages API with a
-// JSON-schema structured output so the result is always parseable.
+// draft reply for an incoming lead.
+//
+// Structured output is obtained via a FORCED TOOL CALL (tool_choice), which is
+// supported across @anthropic-ai/sdk versions — the newer `output_config.format`
+// param is not available in all SDK releases, so we don't rely on it.
 //
 // Returns null (never throws) when there's no API key or the call fails, so lead
 // capture is never blocked by the AI step.
@@ -39,7 +42,7 @@ const RESULT_SCHEMA = {
   },
   required: ["summary", "priority", "next_step", "draft_reply"],
   additionalProperties: false,
-} as const;
+} as Anthropic.Tool.InputSchema;
 
 export async function summarizeLead(
   input: SummarizeInput,
@@ -59,22 +62,29 @@ export async function summarizeLead(
     `Source: ${input.source ?? "website"}`,
     `Message: ${input.message ?? "(none)"}`,
     "",
-    "Write a concise summary, judge the priority, recommend the single best next",
-    "step, and draft a short friendly reply the owner could send.",
+    "Use the record_lead_summary tool to return a concise summary, the priority,",
+    "the single best next step, and a short friendly draft reply.",
   ].join("\n");
 
   try {
     const response = await client.messages.create({
       model,
       max_tokens: 1024,
-      output_config: { format: { type: "json_schema", schema: RESULT_SCHEMA } },
+      tools: [
+        {
+          name: "record_lead_summary",
+          description: "Record the structured summary of an incoming lead.",
+          input_schema: RESULT_SCHEMA,
+        },
+      ],
+      tool_choice: { type: "tool", name: "record_lead_summary" },
       messages: [{ role: "user", content: prompt }],
     });
 
-    const textBlock = response.content.find((b) => b.type === "text");
-    if (!textBlock || textBlock.type !== "text") return null;
+    const toolUse = response.content.find((b) => b.type === "tool_use");
+    if (!toolUse || toolUse.type !== "tool_use") return null;
 
-    const parsed = JSON.parse(textBlock.text) as Partial<LeadAiResult>;
+    const parsed = toolUse.input as Partial<LeadAiResult>;
     const priority: LeadPriority =
       parsed.priority === "high" || parsed.priority === "low"
         ? parsed.priority

@@ -3,12 +3,19 @@
 @tailwind utilities;
 
 :root {
-  /* Defaults; overridden at runtime in app/layout.tsx from config/business.ts. */
-  --brand: 13 110 253;
-  --brand-dark: 10 88 202;
-  --brand-light: 219 234 254;
+  /* Calm, premium accent. Overridden per client at runtime in app/layout.tsx
+     from config/business.ts. Default is a quiet deep teal. */
+  --brand: 13 110 96;
+  --brand-dark: 11 92 80;
+  --brand-light: 204 246 238;
 }
 
 body {
-  @apply bg-white text-slate-900 antialiased;
+  /* Warm neutral surface — operational, not loud. */
+  @apply bg-stone-50 text-stone-800 antialiased;
+}
+
+/* Shared "system card" surface used across the dashboard. */
+.card {
+  @apply rounded-xl border border-stone-200 bg-white;
 }

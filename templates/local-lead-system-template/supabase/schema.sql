@@ -106,14 +106,49 @@ create table if not exists public.testimonials (
 
 create index if not exists testimonials_business_id_idx on public.testimonials (business_id);
 
+-- ---------------------------------------------------------------------------
+-- 6. customers  (leads that became real jobs)
+-- ---------------------------------------------------------------------------
+create table if not exists public.customers (
+  id             uuid primary key default gen_random_uuid(),
+  business_id    uuid not null references public.businesses (id) on delete cascade,
+  lead_id        uuid unique references public.leads (id) on delete set null,
+  name           text not null,
+  email          text,
+  phone          text,
+  first_service  text,
+  lifetime_value numeric,
+  last_job_at    timestamptz,
+  created_at     timestamptz not null default now()
+);
+
+create index if not exists customers_business_id_idx on public.customers (business_id);
+
+-- ---------------------------------------------------------------------------
+-- 7. monthly_reports  (snapshot of monthly metrics + AI insight)
+-- ---------------------------------------------------------------------------
+create table if not exists public.monthly_reports (
+  id          uuid primary key default gen_random_uuid(),
+  business_id uuid not null references public.businesses (id) on delete cascade,
+  month       date not null,                 -- first day of the report month
+  metrics     jsonb not null default '{}'::jsonb,
+  ai_summary  text,
+  created_at  timestamptz not null default now(),
+  unique (business_id, month)
+);
+
+create index if not exists monthly_reports_business_id_idx on public.monthly_reports (business_id);
+
 -- ============================================================================
 -- Row Level Security
 -- ============================================================================
-alter table public.businesses   enable row level security;
-alter table public.leads        enable row level security;
-alter table public.notes        enable row level security;
-alter table public.tasks        enable row level security;
-alter table public.testimonials enable row level security;
+alter table public.businesses      enable row level security;
+alter table public.leads           enable row level security;
+alter table public.notes           enable row level security;
+alter table public.tasks           enable row level security;
+alter table public.testimonials    enable row level security;
+alter table public.customers       enable row level security;
+alter table public.monthly_reports enable row level security;
 
 -- Helper: businesses owned by the current authenticated user (matched by email).
 -- (Anonymous / service-role requests bypass RLS entirely.)
@@ -175,6 +210,34 @@ create policy "owner manages own tasks" on public.tasks
 
 -- testimonials --------------------------------------------------------------
 create policy "owner manages own testimonials" on public.testimonials
+  for all to authenticated
+  using (
+    business_id in (
+      select id from public.businesses where owner_email = (auth.jwt() ->> 'email')
+    )
+  )
+  with check (
+    business_id in (
+      select id from public.businesses where owner_email = (auth.jwt() ->> 'email')
+    )
+  );
+
+-- customers -----------------------------------------------------------------
+create policy "owner manages own customers" on public.customers
+  for all to authenticated
+  using (
+    business_id in (
+      select id from public.businesses where owner_email = (auth.jwt() ->> 'email')
+    )
+  )
+  with check (
+    business_id in (
+      select id from public.businesses where owner_email = (auth.jwt() ->> 'email')
+    )
+  );
+
+-- monthly_reports -----------------------------------------------------------
+create policy "owner manages own monthly_reports" on public.monthly_reports
   for all to authenticated
   using (
     business_id in (

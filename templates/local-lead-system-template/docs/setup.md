@@ -29,9 +29,9 @@ the three Supabase values and `NEXT_PUBLIC_BUSINESS_ID`.
 ## 2. Supabase (database + auth)
 
 1. In the Supabase dashboard, open **SQL Editor** and run
-   [`supabase/schema.sql`](../supabase/schema.sql). This creates the 5 tables
-   (`businesses`, `leads`, `notes`, `tasks`, `testimonials`) and Row Level
-   Security policies.
+   [`supabase/schema.sql`](../supabase/schema.sql). This creates the 7 tables
+   (`businesses`, `leads`, `notes`, `tasks`, `testimonials`, `customers`,
+   `monthly_reports`) and Row Level Security policies.
 2. Create the owner login: **Authentication → Users → Add user** (email +
    password). Use the same email you'll put in the `businesses` row.
 3. Run [`supabase/seed.sql`](../supabase/seed.sql) — but first edit
@@ -60,6 +60,16 @@ npm run dev
 - Owner dashboard: <http://localhost:3000/dashboard> (redirects to `/login`)
 
 ---
+
+## 3b. Demo mode (zero setup)
+
+Want to explore or show a prospect without any Supabase setup? Click **View
+demo** on the login page — the whole app switches to realistic in-memory data
+(no login, no database) via a cookie. **Exit** turns it off. No redeploy.
+
+- Per-session: the in-app button (`/demo?enable=1` / `?enable=0`).
+- Deploy-wide always-on demo site: set `NEXT_PUBLIC_DEMO_MODE=true`.
+- Choose the demo business: `NEXT_PUBLIC_DEMO_BUSINESS=detailing|medspa|security|cleaning`.
 
 ## 4. AI summaries (optional)
 
@@ -104,6 +114,9 @@ disabled — the app builds and runs without it.
 npm run typecheck
 npm run build
 ```
+
+> Tip: deploy a separate **demo** Vercel project with `NEXT_PUBLIC_DEMO_MODE=true`
+> and dummy Supabase values — an always-on sales demo that touches no real data.
 
 ---
 
