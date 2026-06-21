@@ -4,6 +4,9 @@ import { useState } from "react";
 import { business } from "@/config/business";
 import { Button } from "@/components/ui/Button";
 
+const fieldClassName =
+  "mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
+
 // Public lead-capture form. Posts to /api/leads, which saves to Supabase and
 // kicks off the AI summary server-side. This is the single most important page
 // — it feeds the whole system.
@@ -62,7 +65,7 @@ export function QuoteForm() {
         <select
           id="service_requested"
           name="service_requested"
-          className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+          className={fieldClassName}
           defaultValue=""
         >
           <option value="" disabled>
@@ -82,7 +85,7 @@ export function QuoteForm() {
           id="message"
           name="message"
           rows={4}
-          className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+          className={fieldClassName}
           placeholder="Tell us about your project, address, and timing…"
         />
       </div>
@@ -126,7 +129,7 @@ function Field({
         name={name}
         type={type}
         required={required}
-        className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+        className={fieldClassName}
       />
     </div>
   );
