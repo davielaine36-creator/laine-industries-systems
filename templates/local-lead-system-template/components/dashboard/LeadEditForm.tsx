@@ -14,14 +14,14 @@ export function LeadEditForm({ lead }: { lead: Lead }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="status" className="block text-sm font-medium text-stone-700">
+          <label htmlFor="status" className="block text-sm font-medium text-ink">
             Status
           </label>
           <select
             id="status"
             name="status"
             defaultValue={lead.status}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           >
             {LEAD_STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -32,14 +32,14 @@ export function LeadEditForm({ lead }: { lead: Lead }) {
         </div>
 
         <div>
-          <label htmlFor="priority" className="block text-sm font-medium text-stone-700">
+          <label htmlFor="priority" className="block text-sm font-medium text-ink">
             Priority
           </label>
           <select
             id="priority"
             name="priority"
             defaultValue={lead.priority}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm capitalize"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm capitalize"
           >
             {LEAD_PRIORITIES.map((p) => (
               <option key={p} value={p} className="capitalize">
@@ -52,7 +52,7 @@ export function LeadEditForm({ lead }: { lead: Lead }) {
         <div>
           <label
             htmlFor="next_follow_up_date"
-            className="block text-sm font-medium text-stone-700"
+            className="block text-sm font-medium text-ink"
           >
             Next follow-up
           </label>
@@ -61,14 +61,14 @@ export function LeadEditForm({ lead }: { lead: Lead }) {
             type="date"
             name="next_follow_up_date"
             defaultValue={lead.next_follow_up_date ?? ""}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="estimated_value"
-            className="block text-sm font-medium text-stone-700"
+            className="block text-sm font-medium text-ink"
           >
             Estimated value ($)
           </label>
@@ -79,7 +79,7 @@ export function LeadEditForm({ lead }: { lead: Lead }) {
             min="0"
             step="1"
             defaultValue={lead.estimated_value ?? ""}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           />
         </div>
       </div>

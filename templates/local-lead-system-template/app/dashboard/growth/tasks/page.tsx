@@ -13,8 +13,8 @@ export default async function GrowthTasksPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Growth Tasks</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold text-ink">Growth Tasks</h1>
+        <p className="text-sm text-muted">
           Your recurring operating rhythm — weekly, monthly, quarterly.
         </p>
       </div>
@@ -23,7 +23,7 @@ export default async function GrowthTasksPage() {
       <TaskBlock title="Monthly" tasks={recurringTasks.monthly} />
       <TaskBlock title="Quarterly" tasks={recurringTasks.quarterly} />
 
-      <p className="text-xs text-stone-400">
+      <p className="text-xs text-faint">
         In the Growth tier these regenerate on a schedule via n8n and surface in
         Today&apos;s Command when due.
       </p>
@@ -33,15 +33,15 @@ export default async function GrowthTasksPage() {
 
 function TaskBlock({ title, tasks }: { title: string; tasks: RecurringTask[] }) {
   return (
-    <section className="rounded-xl border border-stone-200 bg-white">
-      <div className="border-b border-stone-100 px-4 py-3">
-        <h2 className="text-sm font-semibold text-stone-700">{title}</h2>
+    <section className="rounded-xl border border-line bg-surface">
+      <div className="border-b border-line px-4 py-3">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
       </div>
-      <ul className="divide-y divide-stone-100">
+      <ul className="divide-y divide-line">
         {tasks.map((t, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-3 text-sm">
-            <span className="h-4 w-4 rounded border border-stone-300" />
-            <span className="text-stone-700">{t.label}</span>
+            <span className="h-4 w-4 rounded border border-line" />
+            <span className="text-ink">{t.label}</span>
           </li>
         ))}
       </ul>

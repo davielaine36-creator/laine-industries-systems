@@ -55,8 +55,8 @@ export default async function InsightsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Insights</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold text-ink">Insights</h1>
+        <p className="text-sm text-muted">
           Advanced metrics and your AI monthly insight.
         </p>
       </div>
@@ -74,42 +74,42 @@ export default async function InsightsPage() {
 
       {/* AI monthly insight */}
       <section className="rounded-2xl border border-brand-light bg-brand-light/25 p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-600">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
           AI Monthly Insight
         </h2>
-        <p className="mt-3 text-stone-700">{sampleInsight.summary}</p>
+        <p className="mt-3 text-ink">{sampleInsight.summary}</p>
         <div className="mt-5">
-          <p className="text-sm font-semibold text-stone-700">
+          <p className="text-sm font-semibold text-ink">
             Recommended owner action plan
           </p>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-700">
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink">
             {sampleInsight.actionPlan.map((a, i) => (
               <li key={i}>{a}</li>
             ))}
           </ol>
         </div>
-        <p className="mt-4 text-xs text-stone-500">
+        <p className="mt-4 text-xs text-muted">
           In production this is generated monthly by n8n + Claude and saved to the
           <code className="ml-1">monthly_reports</code> table.
         </p>
       </section>
 
       {/* Lead sources */}
-      <section className="rounded-xl border border-stone-200 bg-white p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+      <section className="rounded-xl border border-line bg-surface p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Lead sources
         </h2>
         <ul className="mt-3 space-y-2">
           {Object.entries(sources).map(([src, count]) => (
             <li key={src} className="flex items-center gap-3 text-sm">
-              <span className="w-24 capitalize text-stone-600">{src}</span>
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-stone-100">
+              <span className="w-24 capitalize text-muted">{src}</span>
+              <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface2">
                 <span
                   className="block h-full rounded-full bg-brand"
                   style={{ width: `${(count / leads.length) * 100}%` }}
                 />
               </span>
-              <span className="w-8 text-right text-stone-500">{count}</span>
+              <span className="w-8 text-right text-muted">{count}</span>
             </li>
           ))}
         </ul>

@@ -49,17 +49,17 @@ export default async function DashboardOverview() {
 
         <Link
           href="/dashboard/follow-ups"
-          className="flex flex-col justify-between rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm transition-colors hover:border-amber-300"
+          className="flex flex-col justify-between rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6 shadow-sm transition-colors hover:border-amber-500/40"
         >
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-amber-700">
+            <p className="text-sm font-semibold uppercase tracking-wider text-amber-300">
               Potential revenue at risk
             </p>
-            <p className="mt-3 text-4xl font-bold text-amber-900">
+            <p className="mt-3 text-4xl font-bold text-amber-200">
               {formatCurrency(atRiskValue)}
             </p>
           </div>
-          <p className="mt-4 text-sm text-amber-700">
+          <p className="mt-4 text-sm text-amber-300">
             {counts.atRisk} open lead{counts.atRisk === 1 ? "" : "s"} could slip
             away without follow-up.
           </p>
@@ -84,23 +84,23 @@ export default async function DashboardOverview() {
       {/* Growth-tier strip — only when the Growth tab is active. */}
       {tier === "growth" && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">
             Growth
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <Link
               href="/dashboard/growth/insights"
-              className="rounded-xl border border-stone-200 bg-white p-5 hover:border-brand"
+              className="rounded-xl border border-line bg-surface p-5 hover:border-brand"
             >
-              <p className="text-sm text-stone-500">AI monthly insight</p>
-              <p className="mt-1 text-lg font-semibold text-stone-900">Ready to review</p>
+              <p className="text-sm text-muted">AI monthly insight</p>
+              <p className="mt-1 text-lg font-semibold text-ink">Ready to review</p>
             </Link>
             <Link
               href="/dashboard/growth/recovery"
-              className="rounded-xl border border-stone-200 bg-white p-5 hover:border-brand"
+              className="rounded-xl border border-line bg-surface p-5 hover:border-brand"
             >
-              <p className="text-sm text-stone-500">Leads to recover</p>
-              <p className="mt-1 text-lg font-semibold text-stone-900">
+              <p className="text-sm text-muted">Leads to recover</p>
+              <p className="mt-1 text-lg font-semibold text-ink">
                 {
                   [
                     ...leads.filter((l) =>
@@ -116,10 +116,10 @@ export default async function DashboardOverview() {
             </Link>
             <Link
               href="/dashboard/growth/tasks"
-              className="rounded-xl border border-stone-200 bg-white p-5 hover:border-brand"
+              className="rounded-xl border border-line bg-surface p-5 hover:border-brand"
             >
-              <p className="text-sm text-stone-500">Recurring tasks</p>
-              <p className="mt-1 text-lg font-semibold text-stone-900">
+              <p className="text-sm text-muted">Recurring tasks</p>
+              <p className="mt-1 text-lg font-semibold text-ink">
                 {recurringTasks.weekly.length} this week
               </p>
             </Link>
@@ -130,7 +130,7 @@ export default async function DashboardOverview() {
       {/* Recent activity. */}
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-stone-900">Recent leads</h2>
+          <h2 className="text-lg font-semibold text-ink">Recent leads</h2>
           <Link
             href="/dashboard/leads"
             className="text-sm text-brand hover:underline"

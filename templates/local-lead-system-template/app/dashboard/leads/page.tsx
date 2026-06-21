@@ -30,8 +30,8 @@ export default async function LeadsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Leads</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold text-ink">Leads</h1>
+        <p className="text-sm text-muted">
           Your pipeline, newest first. Click a stage to filter.
         </p>
       </div>
@@ -42,12 +42,12 @@ export default async function LeadsPage({
           <Link
             key={s}
             href={`/dashboard/leads?status=${s}`}
-            className={`rounded-lg border bg-white px-3 py-2 text-center transition-colors hover:border-brand ${
-              activeFilter === s ? "border-brand" : "border-stone-200"
+            className={`rounded-lg border bg-surface px-3 py-2 text-center transition-colors hover:border-brand ${
+              activeFilter === s ? "border-brand" : "border-line"
             }`}
           >
-            <div className="text-xs text-stone-500">{STATUS_LABELS[s]}</div>
-            <div className="text-lg font-semibold text-stone-900">
+            <div className="text-xs text-muted">{STATUS_LABELS[s]}</div>
+            <div className="text-lg font-semibold text-ink">
               {countByStatus(s)}
             </div>
           </Link>
@@ -55,7 +55,7 @@ export default async function LeadsPage({
       </div>
 
       <div className="flex items-center gap-3 text-sm">
-        <span className="text-stone-500">
+        <span className="text-muted">
           {activeFilter ? `Filtered: ${STATUS_LABELS[activeFilter]}` : "All leads"}
         </span>
         {activeFilter && (

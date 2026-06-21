@@ -17,9 +17,7 @@ export function TierTabs({ tier }: { tier: Tier }) {
         href={`/tier?set=${key}&next=${next}`}
         aria-current={active ? "true" : undefined}
         className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-          active
-            ? "bg-white text-stone-900 shadow-sm"
-            : "text-stone-500 hover:text-stone-800"
+          active ? "bg-surface2 text-ink shadow-sm" : "text-muted hover:text-ink"
         }`}
       >
         {label}
@@ -28,7 +26,7 @@ export function TierTabs({ tier }: { tier: Tier }) {
   };
 
   return (
-    <div className="inline-flex items-center gap-0.5 rounded-full border border-stone-200 bg-stone-100 p-0.5">
+    <div className="inline-flex items-center gap-0.5 rounded-full border border-line bg-app p-0.5">
       {tab("core", "Core")}
       {tab("growth", "Growth")}
     </div>

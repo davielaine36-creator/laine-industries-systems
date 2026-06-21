@@ -37,8 +37,8 @@ export default async function ReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Monthly Report</h1>
-        <p className="text-sm text-stone-500">{monthLabel}</p>
+        <h1 className="text-2xl font-semibold text-ink">Monthly Report</h1>
+        <p className="text-sm text-muted">{monthLabel}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -56,8 +56,8 @@ export default async function ReportsPage() {
         />
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-600">
-        <p className="font-medium text-stone-800">Monthly summary</p>
+      <div className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
+        <p className="font-medium text-ink">Monthly summary</p>
         <p className="mt-1">
           This is the same summary n8n emails the owner on the 1st of each month
           (see <code className="text-xs">docs/n8n-workflows.md</code>). The AI

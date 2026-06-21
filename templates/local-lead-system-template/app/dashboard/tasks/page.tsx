@@ -19,10 +19,10 @@ export default async function TasksPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold text-stone-900">Tasks</h1>
+      <h1 className="text-2xl font-semibold text-ink">Tasks</h1>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
           Open ({open.length})
         </h2>
         <TaskList tasks={open} />
@@ -30,7 +30,7 @@ export default async function TasksPage() {
 
       {done.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
             Completed ({done.length})
           </h2>
           <TaskList tasks={done} />
@@ -43,13 +43,13 @@ export default async function TasksPage() {
 function TaskList({ tasks }: { tasks: Task[] }) {
   if (tasks.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">
+      <div className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
         Nothing here.
       </div>
     );
   }
   return (
-    <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white">
+    <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
       {tasks.map((t) => {
         const overdue = !t.completed && isOverdue(t.due_date);
         return (
@@ -63,7 +63,7 @@ function TaskList({ tasks }: { tasks: Task[] }) {
                 className={`flex h-5 w-5 items-center justify-center rounded border ${
                   t.completed
                     ? "border-green-500 bg-green-500 text-white"
-                    : "border-stone-300"
+                    : "border-line"
                 }`}
               >
                 {t.completed ? "✓" : ""}
@@ -72,11 +72,11 @@ function TaskList({ tasks }: { tasks: Task[] }) {
 
             <div className="flex-1">
               <p
-                className={`text-sm ${t.completed ? "text-stone-400 line-through" : "text-stone-800"}`}
+                className={`text-sm ${t.completed ? "text-faint line-through" : "text-ink"}`}
               >
                 {t.description ?? TASK_TYPE_LABELS[t.task_type] ?? t.task_type}
               </p>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-faint">
                 {TASK_TYPE_LABELS[t.task_type] ?? t.task_type}
                 {t.lead_id && (
                   <>
@@ -92,7 +92,7 @@ function TaskList({ tasks }: { tasks: Task[] }) {
               </p>
             </div>
 
-            <span className={overdue ? "text-sm font-medium text-red-600" : "text-sm text-stone-500"}>
+            <span className={overdue ? "text-sm font-medium text-red-600" : "text-sm text-muted"}>
               {formatDate(t.due_date)}
               {overdue && (
                 <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-red-700">

@@ -4,16 +4,15 @@ import type { ComponentProps } from "react";
 type Variant = "primary" | "secondary" | "ghost";
 
 const styles: Record<Variant, string> = {
-  primary:
-    "bg-brand text-white hover:bg-brand-dark focus-visible:ring-brand",
+  primary: "bg-brand text-white hover:bg-brand-dark focus-visible:ring-brand",
   secondary:
-    "bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:ring-slate-400",
+    "border border-line bg-surface2 text-ink hover:border-brand focus-visible:ring-line",
   ghost:
-    "bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-300",
+    "bg-transparent text-muted hover:bg-surface2 hover:text-ink focus-visible:ring-line",
 };
 
 const base =
-  "inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-app disabled:opacity-50 disabled:cursor-not-allowed";
 
 export function Button({
   variant = "primary",

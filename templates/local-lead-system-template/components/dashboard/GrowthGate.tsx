@@ -12,18 +12,18 @@ export function GrowthGate({
 }) {
   const next = encodeURIComponent(path);
   return (
-    <div className="mx-auto max-w-xl rounded-2xl border border-stone-200 bg-white p-8 text-center">
+    <div className="mx-auto max-w-xl rounded-2xl border border-line bg-surface p-8 text-center">
       <span className="inline-flex rounded-full bg-brand-light/60 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-dark">
         Growth feature
       </span>
-      <h1 className="mt-4 text-2xl font-semibold text-stone-900">{feature}</h1>
-      <p className="mt-2 text-sm text-stone-600">
+      <h1 className="mt-4 text-2xl font-semibold text-ink">{feature}</h1>
+      <p className="mt-2 text-sm text-muted">
         {tiers.growth.name} — {tiers.growth.subtitle}
       </p>
-      <p className="mt-4 text-sm text-stone-500">
+      <p className="mt-4 text-sm text-muted">
         {tiers.growth.promise}
       </p>
-      <p className="mt-4 text-sm font-medium text-stone-700">
+      <p className="mt-4 text-sm font-medium text-ink">
         {tiers.growth.priceSetup} · {tiers.growth.priceMonthly}
       </p>
       <Link

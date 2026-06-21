@@ -10,16 +10,16 @@ export function TodaysCommand({
   focus: string;
 }) {
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
       <div className="flex items-center gap-2">
         <span className="h-2 w-2 rounded-full bg-brand" />
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
           Today&apos;s Command
         </h2>
       </div>
 
       {lines.length === 0 ? (
-        <p className="mt-4 text-lg font-medium text-stone-800">
+        <p className="mt-4 text-lg font-medium text-ink">
           Nothing needs attention right now. You&apos;re ahead of it.
         </p>
       ) : (
@@ -28,7 +28,7 @@ export function TodaysCommand({
             <li key={i}>
               <Link
                 href={line.href}
-                className="group flex items-center gap-3 text-stone-800 hover:text-brand-dark"
+                className="group flex items-center gap-3 text-ink hover:text-brand-dark"
               >
                 <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-light/70 px-1.5 text-xs font-semibold text-brand-dark">
                   {line.count}
@@ -42,7 +42,7 @@ export function TodaysCommand({
         </ul>
       )}
 
-      <p className="mt-5 border-t border-stone-100 pt-4 text-sm text-stone-500">
+      <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
         {focus}
       </p>
     </section>

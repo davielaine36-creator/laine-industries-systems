@@ -33,33 +33,33 @@ export default async function RecoveryPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Lead Recovery</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold text-ink">Lead Recovery</h1>
+        <p className="text-sm text-muted">
           Cold and lost leads worth a second touch.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-        <p className="text-sm font-semibold uppercase tracking-wider text-amber-700">
+      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5">
+        <p className="text-sm font-semibold uppercase tracking-wider text-amber-300">
           Recoverable opportunity
         </p>
-        <p className="mt-2 text-3xl font-bold text-amber-900">
+        <p className="mt-2 text-3xl font-bold text-amber-200">
           {formatCurrency(potential)}
         </p>
-        <p className="mt-1 text-sm text-amber-700">
+        <p className="mt-1 text-sm text-amber-300">
           {recoverable.length} lead{recoverable.length === 1 ? "" : "s"} you could
           win back.
         </p>
       </div>
 
       {recoverable.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-stone-300 p-10 text-center text-sm text-stone-500">
+        <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
           No cold leads right now — nice.
         </div>
       ) : (
         <ul className="space-y-3">
           {recoverable.map((l) => (
-            <li key={l.id} className="rounded-xl border border-stone-200 bg-white p-4">
+            <li key={l.id} className="rounded-xl border border-line bg-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href={`/dashboard/leads/${l.id}`}
@@ -67,7 +67,7 @@ export default async function RecoveryPage() {
                 >
                   {l.name}
                 </Link>
-                <span className="text-sm text-stone-500">
+                <span className="text-sm text-muted">
                   {l.service_requested ?? "—"} · {formatCurrency(l.estimated_value)}
                 </span>
               </div>
@@ -75,7 +75,7 @@ export default async function RecoveryPage() {
                 <summary className="cursor-pointer text-xs text-brand">
                   AI reactivation message
                 </summary>
-                <p className="mt-2 whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-sm text-stone-600">
+                <p className="mt-2 whitespace-pre-wrap rounded-lg bg-surface2 p-3 text-sm text-muted">
                   {draft(l.name)}
                 </p>
               </details>
