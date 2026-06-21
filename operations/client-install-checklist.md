@@ -4,6 +4,14 @@ Use this to stand up a new client on the Local Business Lead Retention System
 (template: `/templates/local-lead-system-template`). One pass = one repeatable
 install.
 
+## 0. Tier selection
+- [ ] Which tier is being installed: **Core** or **Growth** (circle one)
+- [ ] Core = lead capture + follow-up + reviews foundation
+- [ ] Growth = Core + AI follow-up, reporting, SEO direction, recurring owner tasks
+- [ ] If Growth: confirm Growth-only items are in scope (recurring owner tasks,
+      monthly AI insight report, GSC planning, review growth system, etc.)
+- [ ] See `docs/product-tiers.md` for the full feature breakdown
+
 ## 1. Business basics
 - [ ] Business name
 - [ ] Owner name
@@ -41,7 +49,16 @@ install.
 - [ ] Recipient email for the monthly report (n8n)
 - [ ] Include AI monthly insight? (yes/no)
 
-## 9. Configuration steps (per the template)
+## 9. Required integrations
+Stand up / connect these accounts before configuration:
+- [ ] **Supabase** — database + auth (schema, `businesses` row, owner auth user)
+- [ ] **Vercel** — hosting + env vars + custom domain
+- [ ] **n8n** — the 5 automation workflows (`docs/n8n-workflows.md`)
+- [ ] **Email provider** — sends notifications, digests, and the monthly report
+- [ ] **Sentry** — error monitoring
+- [ ] **Growth tier adds: Google Search Console** — SEO/GSC planning + metrics
+
+## 10. Configuration steps (per the template)
 - [ ] Edit `config/business.ts` (name, colors, services, copy)
 - [ ] Run `supabase/schema.sql` in the client's Supabase project
 - [ ] Insert the `businesses` row; set `NEXT_PUBLIC_BUSINESS_ID`
@@ -49,7 +66,7 @@ install.
 - [ ] Set env vars in Vercel (Supabase keys, business id, Anthropic, Sentry)
 - [ ] Build the 5 n8n workflows (`docs/n8n-workflows.md`)
 
-## 10. Launch checklist
+## 11. Launch checklist
 - [ ] Submit a test lead → appears in dashboard as "New"
 - [ ] AI summary generates (if Anthropic key set)
 - [ ] New-lead notification email fires (n8n)

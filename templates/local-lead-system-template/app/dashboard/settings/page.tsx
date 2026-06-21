@@ -1,10 +1,13 @@
 import { business } from "@/config/business";
-import { system } from "@/config/system";
+import { system, tiers } from "@/config/system";
 import { getBusiness, getOwnerEmail, isDemoMode } from "@/lib/queries";
+import { getTier } from "@/lib/tier";
 import { DemoToggle } from "@/components/DemoToggle";
+import { TierTabs } from "@/components/TierTabs";
 
 export default async function SettingsPage() {
   const demo = isDemoMode();
+  const tier = getTier();
   const [biz, email] = await Promise.all([getBusiness(), getOwnerEmail()]);
 
   return (
@@ -40,6 +43,51 @@ export default async function SettingsPage() {
           Public site branding (name, colors, services, copy) is edited in{" "}
           <code>config/business.ts</code>. The business record lives in the
           Supabase <code>businesses</code> table.
+        </p>
+      </section>
+
+      <section className="rounded-xl border border-stone-200 bg-white p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+            Plan
+          </h2>
+          <TierTabs tier={tier} />
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {(["core", "growth"] as const).map((key) => {
+            const t = tiers[key];
+            const active = tier === key;
+            return (
+              <div
+                key={key}
+                className={`rounded-xl border p-4 ${
+                  active ? "border-brand bg-brand-light/20" : "border-stone-200"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold text-stone-900">{t.name}</p>
+                  {active && (
+                    <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                      Active
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-stone-500">{t.subtitle}</p>
+                <p className="mt-2 text-sm font-medium text-stone-700">
+                  {t.priceSetup} · {t.priceMonthly}
+                </p>
+                <p className="mt-2 text-xs italic text-stone-500">{t.promise}</p>
+                <ul className="mt-3 space-y-1 text-xs text-stone-600">
+                  {t.includes.map((f) => (
+                    <li key={f}>· {f}</li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-stone-400">
+          See <code>docs/product-tiers.md</code> for full positioning.
         </p>
       </section>
 

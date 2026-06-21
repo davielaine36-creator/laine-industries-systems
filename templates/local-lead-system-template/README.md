@@ -55,6 +55,21 @@ n8n (automations) · Anthropic Claude (AI summaries) · Sentry (errors) · GitHu
 **Lead statuses:** New → Contacted → Estimate Sent → Booked → Completed · Lost ·
 Follow Up Later.
 
+## Two tiers — one tab
+
+Laine Local OS ships in two levels, and the dashboard has a **Core ⇄ Growth
+tab** (top bar) so you can show a prospect both:
+
+- **Core** — *$2,000 setup + $150/mo.* Lead capture, follow-up tracking,
+  reviews, basic reports + AI summary. Sell this first.
+- **Growth** — *$4,000–$7,500 setup + $300–$750/mo.* Everything in Core plus
+  Insights (monthly AI insight + action plan), Growth Tasks (recurring
+  weekly/monthly/quarterly rhythm), Lead Recovery, and SEO direction.
+
+Switching the tab flips the cookie (`lib/tier.ts`), adds the Growth nav +
+sections, and gates Growth pages on Core with an upgrade panel. Full positioning
+and pricing in **`/docs/product-tiers.md`**; build sequence in **`/docs/roadmap.md`**.
+
 ## Demo Mode — one button
 
 Click **View demo** (on the login page, dashboard top bar, or Settings) and the
