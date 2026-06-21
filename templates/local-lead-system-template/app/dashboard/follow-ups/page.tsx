@@ -59,8 +59,8 @@ export default async function FollowUpsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Follow-Ups</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold text-ink">Follow-Ups</h1>
+        <p className="text-sm text-muted">
           Everyone who needs attention, grouped by what to do next.
         </p>
       </div>
@@ -73,11 +73,11 @@ export default async function FollowUpsPage() {
 }
 
 const toneStyles = {
-  danger: "text-red-700",
-  warn: "text-amber-700",
-  info: "text-sky-700",
-  ok: "text-green-700",
-  muted: "text-stone-500",
+  danger: "text-red-400",
+  warn: "text-amber-300",
+  info: "text-sky-400",
+  ok: "text-green-400",
+  muted: "text-muted",
 };
 
 function Bucket({
@@ -92,18 +92,18 @@ function Bucket({
   leads: Lead[];
 }) {
   return (
-    <section className="rounded-xl border border-stone-200 bg-white">
-      <div className="flex items-baseline justify-between border-b border-stone-100 px-4 py-3">
+    <section className="rounded-xl border border-line bg-surface">
+      <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
         <h2 className={`text-sm font-semibold ${toneStyles[tone]}`}>
           {title}
-          <span className="ml-2 text-stone-400">{leads.length}</span>
+          <span className="ml-2 text-faint">{leads.length}</span>
         </h2>
-        <span className="text-xs text-stone-400">{hint}</span>
+        <span className="text-xs text-faint">{hint}</span>
       </div>
       {leads.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-stone-400">Nothing here.</p>
+        <p className="px-4 py-4 text-sm text-faint">Nothing here.</p>
       ) : (
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-line">
           {leads.map((l) => (
             <li
               key={l.id}
@@ -116,16 +116,16 @@ function Bucket({
                 >
                   {l.name}
                 </Link>
-                <p className="truncate text-xs text-stone-500">
+                <p className="truncate text-xs text-muted">
                   {l.service_requested ?? "—"}
                 </p>
               </div>
               <div className="flex items-center gap-3 text-sm">
-                <span className="hidden text-stone-500 sm:inline">
+                <span className="hidden text-muted sm:inline">
                   {formatCurrency(l.estimated_value)}
                 </span>
                 <StatusBadge status={l.status} />
-                <span className="hidden w-20 text-right text-stone-500 sm:inline">
+                <span className="hidden w-20 text-right text-muted sm:inline">
                   {formatDate(l.next_follow_up_date)}
                 </span>
               </div>

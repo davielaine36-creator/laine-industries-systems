@@ -25,7 +25,7 @@ export default async function LeadDetailPage({
       </Link>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold text-stone-900">{lead.name}</h1>
+        <h1 className="text-2xl font-semibold text-ink">{lead.name}</h1>
         <StatusBadge status={lead.status} />
         <PriorityBadge priority={lead.priority} />
       </div>
@@ -33,8 +33,8 @@ export default async function LeadDetailPage({
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left: contact + AI + notes */}
         <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-xl border border-stone-200 bg-white p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
               Contact
             </h2>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -47,10 +47,10 @@ export default async function LeadDetailPage({
             </dl>
             {lead.message && (
               <div className="mt-4">
-                <p className="text-xs uppercase tracking-wide text-stone-500">
+                <p className="text-xs uppercase tracking-wide text-muted">
                   Message
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-stone-700">
+                <p className="mt-1 whitespace-pre-wrap text-sm text-ink">
                   {lead.message}
                 </p>
               </div>
@@ -58,11 +58,11 @@ export default async function LeadDetailPage({
           </div>
 
           <div className="rounded-xl border border-brand-light bg-brand-light/25 p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-600">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
               AI Summary
             </h2>
             {lead.ai_summary ? (
-              <div className="space-y-3 text-sm text-stone-700">
+              <div className="space-y-3 text-sm text-ink">
                 <p>{lead.ai_summary}</p>
                 {lead.ai_next_step && (
                   <p>
@@ -73,36 +73,36 @@ export default async function LeadDetailPage({
                 {lead.ai_draft_reply && (
                   <div>
                     <p className="font-semibold">Suggested reply:</p>
-                    <p className="mt-1 whitespace-pre-wrap rounded-lg bg-white/80 p-3">
+                    <p className="mt-1 whitespace-pre-wrap rounded-lg bg-app/60 p-3">
                       {lead.ai_draft_reply}
                     </p>
                   </div>
                 )}
               </div>
             ) : (
-              <p className="text-sm text-stone-500">
+              <p className="text-sm text-muted">
                 No AI summary yet. Set ANTHROPIC_API_KEY to generate summaries on
                 new leads automatically.
               </p>
             )}
           </div>
 
-          <div className="rounded-xl border border-stone-200 bg-white p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
               Notes
             </h2>
             <NoteForm leadId={lead.id} />
             <ul className="mt-4 space-y-3">
               {notes.length === 0 && (
-                <li className="text-sm text-stone-400">No notes yet.</li>
+                <li className="text-sm text-faint">No notes yet.</li>
               )}
               {notes.map((n) => (
                 <li
                   key={n.id}
-                  className="rounded-lg border border-stone-100 bg-stone-50 p-3 text-sm"
+                  className="rounded-lg border border-line bg-surface2 p-3 text-sm"
                 >
-                  <p className="whitespace-pre-wrap text-stone-700">{n.note}</p>
-                  <p className="mt-1 text-xs text-stone-400">
+                  <p className="whitespace-pre-wrap text-ink">{n.note}</p>
+                  <p className="mt-1 text-xs text-faint">
                     {n.created_by ?? "owner"} · {formatDate(n.created_at)}
                   </p>
                 </li>
@@ -113,8 +113,8 @@ export default async function LeadDetailPage({
 
         {/* Right: manage */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-stone-200 bg-white p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">
+          <div className="rounded-xl border border-line bg-surface p-5">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
               Manage
             </h2>
             <LeadEditForm lead={lead} />
@@ -133,8 +133,8 @@ export default async function LeadDetailPage({
 function Info({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-stone-500">{label}</dt>
-      <dd className="text-stone-800">{value || "—"}</dd>
+      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+      <dd className="text-ink">{value || "—"}</dd>
     </div>
   );
 }

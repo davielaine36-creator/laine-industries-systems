@@ -7,16 +7,16 @@ import { StatusBadge, PriorityBadge } from "./StatusBadge";
 export function LeadTable({ leads }: { leads: Lead[] }) {
   if (leads.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-stone-300 p-10 text-center text-sm text-stone-500">
+      <div className="rounded-xl border border-dashed border-line p-10 text-center text-sm text-muted">
         No leads here yet. Submissions from the website form will appear here.
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-      <table className="min-w-full divide-y divide-stone-200 text-sm">
-        <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+    <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+      <table className="min-w-full divide-y divide-line text-sm">
+        <thead className="bg-surface2 text-left text-xs uppercase tracking-wide text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Name</th>
             <th className="px-4 py-3 font-medium">Service</th>
@@ -25,14 +25,14 @@ export function LeadTable({ leads }: { leads: Lead[] }) {
             <th className="px-4 py-3 font-medium">Next Follow-Up</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-100">
+        <tbody className="divide-y divide-line">
           {leads.map((lead) => {
             const overdue =
               isOverdue(lead.next_follow_up_date) &&
               lead.status !== "completed" &&
               lead.status !== "lost";
             return (
-              <tr key={lead.id} className="hover:bg-stone-50">
+              <tr key={lead.id} className="hover:bg-surface2">
                 <td className="px-4 py-3">
                   <Link
                     href={`/dashboard/leads/${lead.id}`}
@@ -41,7 +41,7 @@ export function LeadTable({ leads }: { leads: Lead[] }) {
                     {lead.name}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-stone-600">
+                <td className="px-4 py-3 text-muted">
                   {lead.service_requested ?? "—"}
                 </td>
                 <td className="px-4 py-3">
@@ -51,7 +51,7 @@ export function LeadTable({ leads }: { leads: Lead[] }) {
                   <PriorityBadge priority={lead.priority} />
                 </td>
                 <td className="px-4 py-3">
-                  <span className={overdue ? "font-medium text-red-600" : "text-stone-600"}>
+                  <span className={overdue ? "font-medium text-red-600" : "text-muted"}>
                     {formatDate(lead.next_follow_up_date)}
                   </span>
                   {overdue && (

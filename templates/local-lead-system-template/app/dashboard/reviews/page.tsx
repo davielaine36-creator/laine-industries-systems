@@ -27,15 +27,15 @@ export default async function ReviewsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">Reviews</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold text-ink">Reviews</h1>
+        <p className="text-sm text-muted">
           Turn happy customers into testimonials.
         </p>
       </div>
 
-      <Group title="Awaiting response" tone="text-amber-700" items={awaiting} suggested={suggested} />
-      <Group title="Need a review request" tone="text-sky-700" items={needRequest} suggested={suggested} />
-      <Group title="Reviews received" tone="text-green-700" items={received} suggested={suggested} />
+      <Group title="Awaiting response" tone="text-amber-300" items={awaiting} suggested={suggested} />
+      <Group title="Need a review request" tone="text-sky-400" items={needRequest} suggested={suggested} />
+      <Group title="Reviews received" tone="text-green-400" items={received} suggested={suggested} />
     </div>
   );
 }
@@ -52,21 +52,21 @@ function Group({
   suggested: (name: string | null) => string;
 }) {
   return (
-    <section className="rounded-xl border border-stone-200 bg-white">
-      <div className="border-b border-stone-100 px-4 py-3">
+    <section className="rounded-xl border border-line bg-surface">
+      <div className="border-b border-line px-4 py-3">
         <h2 className={`text-sm font-semibold ${tone}`}>
           {title}
-          <span className="ml-2 text-stone-400">{items.length}</span>
+          <span className="ml-2 text-faint">{items.length}</span>
         </h2>
       </div>
       {items.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-stone-400">Nothing here.</p>
+        <p className="px-4 py-4 text-sm text-faint">Nothing here.</p>
       ) : (
-        <ul className="divide-y divide-stone-100">
+        <ul className="divide-y divide-line">
           {items.map((t) => (
             <li key={t.id} className="px-4 py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium text-stone-800">
+                <p className="font-medium text-ink">
                   {t.customer_name ?? "Customer"}
                 </p>
                 <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ function Group({
                 </div>
               </div>
               {t.testimonial_text ? (
-                <p className="mt-2 rounded-lg bg-stone-50 p-3 text-sm italic text-stone-700">
+                <p className="mt-2 rounded-lg bg-surface2 p-3 text-sm italic text-ink">
                   “{t.testimonial_text}”
                 </p>
               ) : (
@@ -95,12 +95,12 @@ function Group({
                   <summary className="cursor-pointer text-xs text-brand">
                     Suggested review request message
                   </summary>
-                  <p className="mt-2 whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-sm text-stone-600">
+                  <p className="mt-2 whitespace-pre-wrap rounded-lg bg-surface2 p-3 text-sm text-muted">
                     {suggested(t.customer_name)}
                   </p>
                 </details>
               )}
-              <p className="mt-2 text-xs text-stone-400">
+              <p className="mt-2 text-xs text-faint">
                 Added {formatDate(t.created_at)}
               </p>
             </li>
@@ -133,8 +133,8 @@ function ToggleButton({
         type="submit"
         className={`rounded-full px-2.5 py-1 text-xs font-medium ${
           value
-            ? "bg-green-100 text-green-700"
-            : "border border-stone-300 text-stone-600 hover:border-brand hover:text-brand"
+            ? "bg-green-100 text-green-400"
+            : "border border-line text-muted hover:border-brand hover:text-brand"
         }`}
       >
         {value ? `✓ ${on}` : off}

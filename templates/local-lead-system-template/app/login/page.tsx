@@ -4,7 +4,7 @@ import { business } from "@/config/business";
 import { system } from "@/config/system";
 import { isDemoMode } from "@/lib/demo-mode";
 import { createClient } from "@/lib/supabase/server";
-import { DemoToggle } from "@/components/DemoToggle";
+import { ModeTabs } from "@/components/ModeTabs";
 import { login } from "./actions";
 
 // Owner login. Supabase email/password auth. On success the server action
@@ -23,18 +23,18 @@ export default async function LoginPage({
   if (user) redirect("/dashboard");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-surface2 px-4">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-8 shadow-sm">
         <Link href="/" className="flex flex-col leading-tight">
-          <span className="text-lg font-bold text-stone-900">
+          <span className="text-lg font-bold text-ink">
             {business.name}
           </span>
-          <span className="text-[11px] uppercase tracking-wider text-stone-400">
+          <span className="text-[11px] uppercase tracking-wider text-faint">
             {system.name}
           </span>
         </Link>
-        <h1 className="mt-6 text-xl font-semibold text-stone-900">Owner Login</h1>
-        <p className="mt-1 text-sm text-stone-500">
+        <h1 className="mt-6 text-xl font-semibold text-ink">Owner Login</h1>
+        <p className="mt-1 text-sm text-muted">
           Sign in to your lead dashboard.
         </p>
 
@@ -47,7 +47,7 @@ export default async function LoginPage({
           <div>
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-stone-700"
+              className="block text-sm font-medium text-ink"
             >
               Email
             </label>
@@ -56,13 +56,13 @@ export default async function LoginPage({
               name="email"
               type="email"
               required
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             />
           </div>
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-stone-700"
+              className="block text-sm font-medium text-ink"
             >
               Password
             </label>
@@ -71,7 +71,7 @@ export default async function LoginPage({
               name="password"
               type="password"
               required
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             />
           </div>
 
@@ -87,8 +87,9 @@ export default async function LoginPage({
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-center border-t border-stone-100 pt-4">
-          <DemoToggle active={false} />
+        <div className="mt-6 flex flex-col items-center gap-2 border-t border-line pt-4">
+          <span className="text-xs text-faint">Just exploring?</span>
+          <ModeTabs demo={false} />
         </div>
       </div>
     </div>

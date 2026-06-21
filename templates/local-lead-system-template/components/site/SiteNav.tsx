@@ -11,9 +11,9 @@ const links = [
 
 export function SiteNav() {
   return (
-    <header className="border-b border-slate-200">
+    <header className="border-b border-line">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <Link href="/" className="text-lg font-bold text-slate-900">
+        <Link href="/" className="text-lg font-bold text-ink">
           {business.name}
         </Link>
         <div className="hidden items-center gap-6 sm:flex">
@@ -21,7 +21,7 @@ export function SiteNav() {
             <Link
               key={l.href}
               href={l.href}
-              className="text-sm text-slate-600 hover:text-slate-900"
+              className="text-sm text-muted hover:text-ink"
             >
               {l.label}
             </Link>

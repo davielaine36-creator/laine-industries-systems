@@ -9,6 +9,7 @@
 
 export const system = {
   name: "Laine Local OS",
+  subtitle: "Lead retention & follow-up for local service businesses.",
   vendor: "Laine Industries Systems",
   promise:
     "See every lead, every follow-up, and every missed opportunity before money slips away.",

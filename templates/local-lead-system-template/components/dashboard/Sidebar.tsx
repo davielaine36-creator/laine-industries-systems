@@ -47,7 +47,7 @@ export function Sidebar({ tier }: { tier: Tier }) {
         className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
           active
             ? "bg-brand-light/60 text-brand-dark"
-            : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+            : "text-muted hover:bg-surface2 hover:text-ink"
         }`}
       >
         {label}
@@ -63,7 +63,7 @@ export function Sidebar({ tier }: { tier: Tier }) {
 
       {tier === "growth" && (
         <>
-          <p className="mt-3 hidden px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-stone-400 md:block">
+          <p className="mt-3 hidden px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint md:block">
             Growth
           </p>
           {growthItems.map((i) => (
