@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { business } from "@/config/business";
+import { LaineSystemMark } from "@/components/LaineSystemMark";
 
 export const metadata: Metadata = {
   title: `${business.name} — ${business.tagline}`,
@@ -21,7 +22,10 @@ export default function RootLayout({
       <head>
         <style dangerouslySetInnerHTML={{ __html: brandVars }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <LaineSystemMark />
+      </body>
     </html>
   );
 }
