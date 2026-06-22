@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLeads, getTestimonials } from "@/lib/queries";
+import { getLeads, getTestimonials, isDemoMode } from "@/lib/queries";
 import {
   todaysCommand,
   overdueFollowUps,
@@ -24,6 +24,7 @@ export default async function DashboardOverview() {
     getTestimonials(),
   ]);
 
+  const demo = isDemoMode();
   const command = todaysCommand(leads, testimonials);
 
   const attention: AttentionItem[] = [
@@ -55,7 +56,7 @@ export default async function DashboardOverview() {
     <div className="space-y-8">
       <TodaysCommand lines={command.lines} focus={command.focus} />
 
-      <QuickCapture />
+      <QuickCapture demo={demo} />
 
       <NeedsAttention items={attention} />
 
