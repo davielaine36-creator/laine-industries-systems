@@ -6,6 +6,10 @@ import { LaineSystemMark } from "@/components/LaineSystemMark";
 export const metadata: Metadata = {
   title: `${business.name} — ${business.tagline}`,
   description: business.about,
+  icons: {
+    icon: [{ url: "/brand/laine-favicon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/brand/laine-app-icon.svg" }],
+  },
 };
 
 export default function RootLayout({

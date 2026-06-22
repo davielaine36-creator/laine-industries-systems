@@ -25,3 +25,25 @@ body {
 .card {
   @apply rounded-xl border border-line bg-surface;
 }
+
+/* Command-center login backdrop (matched to Solenne HQ). Tokens are rgb
+   triplets here, so the hsl() in the reference becomes rgb(var(--..) / a). */
+.login-grid {
+  background-image:
+    linear-gradient(rgb(var(--border) / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--border) / 0.16) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, #000 0%, transparent 80%);
+          mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, #000 0%, transparent 80%);
+}
+
+.login-aura {
+  background: radial-gradient(48% 42% at 50% 40%, rgb(var(--brand) / 0.10), transparent 70%);
+  animation: login-aura 9s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes login-aura {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
