@@ -3,7 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/demo-mode";
 import { getBusiness, getLeads, getCustomers } from "@/lib/queries";
 import { parseIntake } from "@/lib/ai";
-import type { IntakeFailReason } from "@/lib/intake";
+import {
+  intentNeedsTarget,
+  type IntakeFailReason,
+  type LeadCandidate,
+} from "@/lib/intake";
 
 // Owner-only AI intake parser (C3). Unlike /api/leads (public, service-role),
 // this requires the logged-in owner — or demo mode, which never touches the DB.
@@ -80,5 +84,33 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true, proposal, demo }, { status: 200 });
+  // For update-type intents, offer the owner matching leads to confirm the
+  // target — we never write to a guessed lead. Match on the parsed target name
+  // (or the proposed name) by case-insensitive overlap.
+  const needsTarget = intentNeedsTarget(proposal.intent);
+  let candidates: LeadCandidate[] = [];
+  if (needsTarget) {
+    const q = (proposal.target_name ?? proposal.fields.name ?? "")
+      .trim()
+      .toLowerCase();
+    const matches = q
+      ? leads.filter((l) => {
+          const n = l.name.toLowerCase();
+          return n.includes(q) || q.includes(n);
+        })
+      : [];
+    candidates = (matches.length ? matches : leads)
+      .slice(0, 12)
+      .map((l) => ({
+        id: l.id,
+        name: l.name,
+        service_requested: l.service_requested,
+        status: l.status,
+      }));
+  }
+
+  return NextResponse.json(
+    { ok: true, proposal, demo, needsTarget, candidates },
+    { status: 200 },
+  );
 }

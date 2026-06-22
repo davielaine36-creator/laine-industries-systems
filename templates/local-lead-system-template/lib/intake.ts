@@ -58,3 +58,25 @@ export interface IntakeProposal {
 // Reasons the parse route can return without a proposal, so the UI can stay calm
 // and specific instead of showing a scary error.
 export type IntakeFailReason = "unconfigured" | "empty" | "error";
+
+// A lightweight existing-lead match offered to the owner when an update-type
+// proposal needs a target. The owner picks one (or "create new") — we never
+// guess silently.
+export interface LeadCandidate {
+  id: string;
+  name: string;
+  service_requested: string | null;
+  status: string;
+}
+
+// Every intent except create_lead acts on an existing person, so it needs a
+// confirmed target lead before we can write.
+export function intentNeedsTarget(intent: IntakeIntent): boolean {
+  return intent !== "create_lead";
+}
+
+// What the owner confirms on the review screen for update-type intents.
+export interface IntakeTarget {
+  leadId: string | null; // chosen existing lead
+  createNew: boolean; // owner chose to create a new lead instead
+}

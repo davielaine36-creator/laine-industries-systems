@@ -1,17 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import type { IntakeProposal } from "@/lib/intake";
+import { useEffect, useRef, useState } from "react";
+import type {
+  IntakeProposal,
+  IntakeTarget,
+  LeadCandidate,
+} from "@/lib/intake";
+import { applyIntakeProposal } from "@/app/dashboard/intake-actions";
 import { ProposalReview } from "./ProposalReview";
 
-// Quick Capture (C3 + C4). The owner types a natural update; we parse it with
-// AI into a structured proposal and show a review screen to approve/edit/reject.
-// Approve does NOT write yet — the apply-to-records step is C5. Voice is still a
-// shell (later phase).
+// Quick Capture — the full loop. The owner types OR dictates an update; we parse
+// it with AI, show a review screen, and on approve write it to Supabase (live)
+// or simulate it (demo). Voice uses the browser Web Speech API when available
+// and is cleanly disabled when it isn't — no fake buttons.
 type Status =
   | "idle"
   | "parsing"
   | "review"
+  | "applying"
   | "approved"
   | "error"
   | "unconfigured";
@@ -21,9 +27,51 @@ export function QuickCapture({ demo }: { demo: boolean }) {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [proposal, setProposal] = useState<IntakeProposal | null>(null);
+  const [needsTarget, setNeedsTarget] = useState(false);
+  const [candidates, setCandidates] = useState<LeadCandidate[]>([]);
+
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const baseRef = useRef("");
+
+  useEffect(() => {
+    const SR = getSpeechRecognition();
+    setVoiceSupported(!!SR);
+    return () => recognitionRef.current?.abort?.();
+  }, []);
+
+  function toggleVoice() {
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    const SR = getSpeechRecognition();
+    if (!SR) return;
+    const rec: SpeechRecognitionLike = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = true;
+    rec.continuous = false;
+    baseRef.current = text ? text.trim() + " " : "";
+    rec.onresult = (e: SpeechRecognitionEventLike) => {
+      let s = "";
+      for (let i = 0; i < e.results.length; i++) {
+        s += e.results[i][0].transcript;
+      }
+      setText(baseRef.current + s);
+      if (status !== "idle") setStatus("idle");
+      setMessage(null);
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    rec.start();
+    recognitionRef.current = rec;
+    setListening(true);
+  }
 
   async function onSend() {
     if (!text.trim()) return;
+    if (listening) recognitionRef.current?.stop();
     setStatus("parsing");
     setMessage(null);
     try {
@@ -36,6 +84,8 @@ export function QuickCapture({ demo }: { demo: boolean }) {
 
       if (data?.ok && data.proposal) {
         setProposal(data.proposal as IntakeProposal);
+        setNeedsTarget(!!data.needsTarget);
+        setCandidates((data.candidates as LeadCandidate[]) ?? []);
         setStatus("review");
         return;
       }
@@ -54,29 +104,35 @@ export function QuickCapture({ demo }: { demo: boolean }) {
     }
   }
 
-  function onApprove() {
-    setStatus("approved");
-    setProposal(null);
-    setMessage(
-      demo
-        ? "Approved in demo — nothing was saved. In live mode this will create the records (coming in the apply step)."
-        : "Approved — saving to your records arrives in the next step (C5). Nothing was written yet.",
-    );
+  async function onApprove(edited: IntakeProposal, target: IntakeTarget) {
+    setStatus("applying");
+    try {
+      const result = await applyIntakeProposal(edited, target);
+      if (result.ok) {
+        setProposal(null);
+        setStatus("approved");
+        setMessage(result.message);
+      } else {
+        // Stay on the review screen so the owner can fix and retry.
+        setStatus("review");
+        setMessage(result.message);
+      }
+    } catch {
+      setStatus("review");
+      setMessage("Could not save that — please try again.");
+    }
   }
 
   function reset() {
     setText("");
     setProposal(null);
+    setCandidates([]);
+    setNeedsTarget(false);
     setMessage(null);
     setStatus("idle");
   }
 
-  function onVoice() {
-    setMessage("Voice capture is coming soon. For now, type your update above.");
-    setStatus("idle");
-  }
-
-  const showForm = status !== "review";
+  const inReview = status === "review" || status === "applying";
 
   return (
     <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
@@ -91,7 +147,7 @@ export function QuickCapture({ demo }: { demo: boolean }) {
         Tell the system what happened — it sorts the details into the right place.
       </p>
 
-      {showForm && (
+      {!inReview && (
         <>
           <textarea
             value={text}
@@ -117,9 +173,19 @@ export function QuickCapture({ demo }: { demo: boolean }) {
 
             <button
               type="button"
-              onClick={onVoice}
-              disabled={status === "parsing"}
-              className="inline-flex items-center gap-2 rounded-lg border border-line bg-app px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-brand hover:text-ink disabled:opacity-50"
+              onClick={toggleVoice}
+              disabled={!voiceSupported || status === "parsing"}
+              aria-pressed={listening}
+              title={
+                voiceSupported
+                  ? "Dictate your update"
+                  : "Voice unavailable in this browser"
+              }
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${
+                listening
+                  ? "border-brand bg-brand-light/30 text-ink"
+                  : "border-line bg-app text-muted hover:border-brand hover:text-ink"
+              }`}
             >
               <svg
                 width="16"
@@ -136,7 +202,11 @@ export function QuickCapture({ demo }: { demo: boolean }) {
                 <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
                 <line x1="12" y1="19" x2="12" y2="22" />
               </svg>
-              Voice
+              {listening
+                ? "Listening…"
+                : voiceSupported
+                  ? "Voice"
+                  : "Voice unavailable"}
             </button>
 
             {status === "approved" && (
@@ -149,13 +219,22 @@ export function QuickCapture({ demo }: { demo: boolean }) {
               </button>
             )}
           </div>
+
+          {!voiceSupported && (
+            <p className="mt-2 text-xs text-faint">
+              Voice isn&apos;t supported in this browser. Type the update instead.
+            </p>
+          )}
         </>
       )}
 
-      {status === "review" && proposal && (
+      {inReview && proposal && (
         <ProposalReview
           proposal={proposal}
           demo={demo}
+          needsTarget={needsTarget}
+          candidates={candidates}
+          busy={status === "applying"}
           onApprove={onApprove}
           onReject={reset}
         />
@@ -176,4 +255,30 @@ export function QuickCapture({ demo }: { demo: boolean }) {
       )}
     </section>
   );
+}
+
+// --- Minimal Web Speech API typing (not in the standard DOM lib). ---
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+}
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort?: () => void;
+}
+function getSpeechRecognition():
+  | (new () => SpeechRecognitionLike)
+  | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }

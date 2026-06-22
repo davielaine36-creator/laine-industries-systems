@@ -3,32 +3,57 @@
 import { useState } from "react";
 import { LEAD_STATUSES, STATUS_LABELS } from "@/lib/types";
 import type { LeadStatus } from "@/lib/types";
-import { INTENT_LABELS, type IntakeProposal } from "@/lib/intake";
+import {
+  INTENT_LABELS,
+  type IntakeProposal,
+  type IntakeTarget,
+  type LeadCandidate,
+} from "@/lib/intake";
 
-// Review AI Update (C3 + C4). Shows what the assistant understood from the
-// owner's text, lets them edit the key fields, then Approve / Reject. Approve
-// does NOT write anything yet — the parent simulates it (apply lands in C5).
+const NEW_TARGET = "__new__";
+
+// Review AI Update (C3 + C4 + target resolution for C5). Shows what the
+// assistant understood, lets the owner edit key fields, choose the target lead
+// for update-type intents, then Approve / Reject. Approve writes via the parent.
 export function ProposalReview({
   proposal,
   demo,
+  needsTarget,
+  candidates,
+  busy,
   onApprove,
   onReject,
 }: {
   proposal: IntakeProposal;
   demo: boolean;
-  onApprove: (edited: IntakeProposal) => void;
+  needsTarget: boolean;
+  candidates: LeadCandidate[];
+  busy: boolean;
+  onApprove: (edited: IntakeProposal, target: IntakeTarget) => void;
   onReject: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<IntakeProposal>(proposal);
+  // Preselect when there's exactly one match; otherwise force an explicit choice.
+  const [selected, setSelected] = useState<string>(
+    needsTarget && candidates.length === 1 ? candidates[0].id : "",
+  );
 
   const confidencePct = Math.round(draft.confidence * 100);
+  const targetMissing = needsTarget && selected === "";
 
   function setField<K extends keyof IntakeProposal["fields"]>(
     key: K,
     value: IntakeProposal["fields"][K],
   ) {
     setDraft((d) => ({ ...d, fields: { ...d.fields, [key]: value } }));
+  }
+
+  function approve() {
+    const target: IntakeTarget = needsTarget
+      ? { leadId: selected === NEW_TARGET ? null : selected || null, createNew: selected === NEW_TARGET }
+      : { leadId: null, createNew: false };
+    onApprove(draft, target);
   }
 
   const inputCls =
@@ -48,9 +73,7 @@ export function ProposalReview({
         <span className="text-xs text-muted">{confidencePct}% confident</span>
       </div>
 
-      {draft.summary && (
-        <p className="mt-2 text-sm text-ink">{draft.summary}</p>
-      )}
+      {draft.summary && <p className="mt-2 text-sm text-ink">{draft.summary}</p>}
 
       {/* Original text. */}
       <div className="mt-3 rounded-lg border border-line bg-surface px-3 py-2">
@@ -59,6 +82,49 @@ export function ProposalReview({
           &ldquo;{draft.transcript}&rdquo;
         </p>
       </div>
+
+      {/* Target resolution for update-type intents. */}
+      {needsTarget && (
+        <div className="mt-4">
+          <p className={labelCls}>Apply to</p>
+          <div className="mt-1.5 space-y-1.5">
+            {candidates.map((c) => (
+              <label
+                key={c.id}
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm"
+              >
+                <input
+                  type="radio"
+                  name="intake-target"
+                  value={c.id}
+                  checked={selected === c.id}
+                  onChange={() => setSelected(c.id)}
+                />
+                <span className="font-medium text-ink">{c.name}</span>
+                <span className="text-muted">
+                  {c.service_requested ? `· ${c.service_requested} ` : ""}
+                  · {STATUS_LABELS[c.status as LeadStatus] ?? c.status}
+                </span>
+              </label>
+            ))}
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-2 text-sm">
+              <input
+                type="radio"
+                name="intake-target"
+                value={NEW_TARGET}
+                checked={selected === NEW_TARGET}
+                onChange={() => setSelected(NEW_TARGET)}
+              />
+              <span className="font-medium text-ink">Create as a new lead</span>
+            </label>
+          </div>
+          {targetMissing && (
+            <p className="mt-1.5 text-xs text-amber-300">
+              Choose which lead this is about (or create a new one) to approve.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Fields — read view vs edit view. */}
       {editing ? (
@@ -175,7 +241,7 @@ export function ProposalReview({
             </div>
           )}
           {draft.suggested_reply && (
-            <div className="sm:col-span-2 mt-1">
+            <div className="mt-1 sm:col-span-2">
               <p className={labelCls}>Suggested reply</p>
               <p className="mt-0.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink">
                 {draft.suggested_reply}
@@ -189,27 +255,30 @@ export function ProposalReview({
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => onApprove(draft)}
-          className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark"
+          onClick={approve}
+          disabled={busy || targetMissing}
+          className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:opacity-50"
         >
-          Approve
+          {busy ? "Saving…" : "Approve"}
         </button>
         <button
           type="button"
           onClick={() => setEditing((v) => !v)}
-          className="rounded-lg border border-line bg-app px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-brand"
+          disabled={busy}
+          className="rounded-lg border border-line bg-app px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-brand disabled:opacity-50"
         >
           {editing ? "Done editing" : "Edit"}
         </button>
         <button
           type="button"
           onClick={onReject}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-ink"
+          disabled={busy}
+          className="rounded-lg px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-ink disabled:opacity-50"
         >
           Reject
         </button>
         <span className="ml-auto text-xs text-faint">
-          {demo ? "Demo — nothing will be saved" : "Approval saves nothing yet"}
+          {demo ? "Demo — nothing will be saved" : "Saves to your records on approve"}
         </span>
       </div>
     </div>
