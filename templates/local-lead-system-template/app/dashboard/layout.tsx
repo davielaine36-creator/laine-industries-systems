@@ -3,6 +3,7 @@ import { system } from "@/config/system";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { ModeTabs } from "@/components/ModeTabs";
 import { TierTabs } from "@/components/TierTabs";
+import { LaineMarkIcon } from "@/components/LaineMarkIcon";
 import { getBusiness, getOwnerEmail, isDemoMode } from "@/lib/queries";
 import { getTier } from "@/lib/tier";
 
@@ -20,12 +21,15 @@ export default async function DashboardLayout({
       {/* Top bar — system chrome + client name + Live/Demo + Core/Growth. */}
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/dashboard" className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold text-ink">
-              {business?.business_name ?? "Your Business"}
-            </span>
-            <span className="text-[11px] uppercase tracking-wider text-faint">
-              {system.name}
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <LaineMarkIcon size={32} />
+            <span className="flex flex-col leading-tight">
+              <span className="text-sm font-semibold text-ink">
+                {business?.business_name ?? "Your Business"}
+              </span>
+              <span className="text-[11px] uppercase tracking-wider text-faint">
+                {system.name}
+              </span>
             </span>
           </Link>
 

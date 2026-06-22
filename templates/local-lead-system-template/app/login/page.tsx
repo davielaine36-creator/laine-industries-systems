@@ -5,6 +5,7 @@ import { system } from "@/config/system";
 import { isDemoMode } from "@/lib/demo-mode";
 import { createClient } from "@/lib/supabase/server";
 import { ModeTabs } from "@/components/ModeTabs";
+import { LaineMarkIcon } from "@/components/LaineMarkIcon";
 import { login } from "./actions";
 
 // Owner login. Supabase email/password auth. On success the server action
@@ -25,10 +26,12 @@ export default async function LoginPage({
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface2 px-4">
       <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-8 shadow-sm">
-        <Link href="/" className="flex flex-col leading-tight">
-          <span className="text-lg font-bold text-ink">
-            {business.name}
-          </span>
+        <Link
+          href="/"
+          className="flex flex-col items-center text-center leading-tight"
+        >
+          <LaineMarkIcon size={72} glow className="mb-4" />
+          <span className="text-lg font-bold text-ink">{business.name}</span>
           <span className="text-[11px] uppercase tracking-wider text-faint">
             {system.name}
           </span>
