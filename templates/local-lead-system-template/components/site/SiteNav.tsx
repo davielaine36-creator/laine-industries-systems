@@ -16,7 +16,7 @@ export function SiteNav() {
     <header className="relative border-b border-line">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
         <Link href="/" className="flex items-center gap-2.5">
-          <LaineMarkIcon size={30} />
+          <LaineMarkIcon size={40} />
           <span className="text-lg font-bold text-ink">{business.name}</span>
         </Link>
         <div className="hidden items-center gap-6 sm:flex">

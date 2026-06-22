@@ -22,7 +22,7 @@ export default async function DashboardLayout({
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <LaineMarkIcon size={32} />
+            <LaineMarkIcon size={42} />
             <span className="flex flex-col leading-tight">
               <span className="text-sm font-semibold text-ink">
                 {business?.business_name ?? "Your Business"}

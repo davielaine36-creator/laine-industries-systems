@@ -30,7 +30,7 @@ export default async function LoginPage({
           href="/"
           className="flex flex-col items-center text-center leading-tight"
         >
-          <LaineMarkIcon size={72} glow className="mb-4" />
+          <LaineMarkIcon size={96} glow className="mb-4" />
           <span className="text-lg font-bold text-ink">{business.name}</span>
           <span className="text-[11px] uppercase tracking-wider text-faint">
             {system.name}
