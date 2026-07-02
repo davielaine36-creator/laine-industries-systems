@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Laine Ops — Deal Flow</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    background: #0d1117; color: #e6edf3;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0; }
+  .muted { color: #8b949e; font-size: 13px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .tile {
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    padding: 12px 16px; min-width: 150px;
+  }
+  .tile .num { font-size: 24px; font-weight: 600; }
+  .tile .label { color: #8b949e; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  table { width: 100%; border-collapse: collapse; background: #161b22; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #21262d; vertical-align: top; }
+  th { color: #8b949e; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  tr:last-child td { border-bottom: none; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid #30363d; background: #21262d; }
+  .pill.new { border-color: #1f6feb; color: #79c0ff; }
+  .desc { color: #8b949e; font-size: 13px; max-width: 520px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #status { margin: 16px 0; }
+  .error { color: #f85149; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Laine Ops</h1>
+  <span class="muted">Deal-flow command center · read-only v0</span>
+</header>
+
+<div class="tiles" id="tiles"></div>
+<div id="status" class="muted">Loading…</div>
+<div id="list"></div>
+
+<script>
+const SUPABASE_URL = "https://edjqkaairbhivngnhpnj.supabase.co";
+const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkanFrYWFpcmJoaXZuZ25ocG5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NzU1NTQsImV4cCI6MjA5ODQ1MTU1NH0.d8mtjMn8Q-wRdiM7qinv2jUz08qAlLnfmf1e02TLMJk";
+const HEADERS = { apikey: ANON_KEY, Authorization: "Bearer " + ANON_KEY };
+
+async function count(table) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=id`, {
+    method: "HEAD",
+    headers: { ...HEADERS, Prefer: "count=exact" },
+  });
+  const range = res.headers.get("content-range") || "/0";
+  return range.split("/")[1];
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function load() {
+  const status = document.getElementById("status");
+  try {
+    const tables = ["opportunities", "proposal_drafts", "opportunity_messages", "client_notes"];
+    const counts = await Promise.all(tables.map(count));
+    document.getElementById("tiles").innerHTML = tables.map((t, i) =>
+      `<div class="tile"><div class="num">${esc(counts[i])}</div><div class="label">${esc(t.replace(/_/g, " "))}</div></div>`
+    ).join("");
+
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/opportunities?select=id,title,description,source,source_id,status,score,created_at&order=created_at.desc&limit=100`, { headers: HEADERS });
+    if (!res.ok) throw new Error(`opportunities query failed: HTTP ${res.status}`);
+    const rows = await res.json();
+
+    if (!rows.length) {
+      status.textContent = "No opportunities yet. The n8n intake workflow will populate this table.";
+      return;
+    }
+    status.textContent = `${rows.length} opportunit${rows.length === 1 ? "y" : "ies"} · newest first`;
+    document.getElementById("list").innerHTML = `
+      <table>
+        <thead><tr><th>Title</th><th>Source</th><th>Status</th><th>Score</th><th>Received</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td><div>${esc(r.title)}</div><div class="desc">${esc(r.description)}</div></td>
+              <td><span class="pill">${esc(r.source)}</span></td>
+              <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td>
+              <td>${r.score ?? "—"}</td>
+              <td class="muted">${esc(new Date(r.created_at).toLocaleString())}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
+  } catch (err) {
+    status.innerHTML = `<span class="error">Failed to load: ${esc(err.message)}</span>`;
+  }
+}
+load();
+</script>
+</body>
+</html>
