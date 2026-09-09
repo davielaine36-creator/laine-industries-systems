@@ -8,6 +8,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
       colors: {
         // Semantic dark-theme tokens (driven by CSS variables in globals.css).
         app: "rgb(var(--bg) / <alpha-value>)",
