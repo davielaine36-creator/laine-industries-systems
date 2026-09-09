@@ -1,21 +1,5 @@
-import { business } from "@/config/business";
-import { SiteShell } from "@/components/site/SiteShell";
-import { QuoteForm } from "@/components/QuoteForm";
-
-export const metadata = { title: `Contact — ${business.name}` };
+import { redirect } from "next/navigation";
 
 export default function ContactPage() {
-  return (
-    <SiteShell>
-      <section className="mx-auto max-w-3xl px-4 py-16">
-        <h1 className="text-3xl font-bold text-ink">Contact Us</h1>
-        <p className="mt-2 text-muted">
-          Call {business.phone} or send a message below.
-        </p>
-        <div className="mt-8 rounded-2xl border border-line p-6">
-          <QuoteForm />
-        </div>
-      </section>
-    </SiteShell>
-  );
+  redirect("/#estimate");
 }

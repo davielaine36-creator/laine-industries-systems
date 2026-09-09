@@ -1,8 +1,6 @@
 // ----------------------------------------------------------------------------
-// PER-CLIENT CUSTOMIZATION
-// This is the one file you edit to rebrand the public site for a new client.
-// Logo/colors/copy/services all flow from here. The data side is tied to the
-// business row in Supabase via NEXT_PUBLIC_BUSINESS_ID.
+// PER-CLIENT CUSTOMIZATION — Website Rescue PREVIEW
+// Investigator brief only. Do not invent ratings, addresses, emails, or claims.
 // ----------------------------------------------------------------------------
 
 export interface ServiceItem {
@@ -10,13 +8,53 @@ export interface ServiceItem {
   description: string;
 }
 
+export interface Person {
+  name: string;
+  role: string;
+}
+
+export interface PostalAddress {
+  street: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  /** "brief" = verified enough for on-page + JSON-LD. "directory" = cite only. */
+  source: "brief" | "directory";
+}
+
+export interface ReviewProof {
+  rating: number;
+  count: number;
+  /** Honest source label, e.g. "Birdeye (Google-labeled)". */
+  source: string;
+  showStars: boolean;
+}
+
+export interface HoursSpec {
+  "@type": "OpeningHoursSpecification";
+  dayOfWeek: string[];
+  opens: string;
+  closes: string;
+}
+
+export interface BeforeAfter {
+  summary: string;
+  url?: string | null;
+}
+
 export interface BusinessConfig {
   name: string;
   tagline: string;
   phone: string;
-  email: string;
+  /** E.164 for tel:/sms: */
+  phoneTel: string;
+  email: string | null;
   city: string;
-  /** Brand colors as "R G B" strings (consumed by app/globals.css variables). */
+  serviceArea: string;
+  address: PostalAddress | null;
+  hours: string | null;
+  hoursSpec: HoursSpec | null;
+  people: Person[];
   colors: {
     brand: string;
     brandDark: string;
@@ -24,43 +62,70 @@ export interface BusinessConfig {
   };
   services: ServiceItem[];
   about: string;
+  heroLine: string;
+  ctaPrimary: string;
+  ctaSecondary: string | null;
+  before: BeforeAfter;
+  after: BeforeAfter;
+  proof: ReviewProof | null;
+  extraProof: string[];
+  notes: string[];
+  seoTitle: string;
+  seoDescription: string;
 }
 
 export const business: BusinessConfig = {
-  name: "Demo Pressure Washing Co.",
-  tagline: "Driveways, decks, and exteriors — done right, on time.",
-  phone: "(555) 123-4567",
-  email: "hello@example.com",
-  city: "Springfield",
+  name: "Bowman Electric Inc",
+  tagline: "Lean residential electrical work in Huntsville.",
+  phone: "(256) 880-3061",
+  phoneTel: "+12568803061",
+  email: null,
+  city: "Huntsville",
+  serviceArea: "Huntsville, AL",
+  address: {
+    street: "14038 Camden Cir SE",
+    city: "Huntsville",
+    region: "AL",
+    postalCode: "35803",
+    source: "brief",
+  },
+  hours: null,
+  hoursSpec: null,
+  people: [{ name: "Thomas Bowman", role: "Named in brief" }],
   colors: {
-    // "R G B" strings. Default is a teal accent tuned for the dark theme.
-    brand: "20 184 166",
-    brandDark: "13 148 136",
-    brandLight: "19 78 74",
+    brand: "52 211 153",
+    brandDark: "16 185 129",
+    brandLight: "6 78 59",
   },
   services: [
     {
-      title: "Driveway & Concrete",
-      description:
-        "Remove years of dirt, oil, and grime from driveways, walkways, and patios.",
-    },
-    {
-      title: "House & Siding Wash",
-      description:
-        "Gentle soft-washing that lifts mildew and restores your exterior safely.",
-    },
-    {
-      title: "Decks & Fences",
-      description:
-        "Bring wood back to life and prep surfaces for sealing or staining.",
-    },
-    {
-      title: "Commercial Exteriors",
-      description:
-        "Storefronts, lots, and dumpster pads kept clean on a schedule.",
+      title: "Residential electrical",
+      description: "Lean residential electrical work.",
     },
   ],
   about:
-    "We're a local, owner-operated crew that treats every property like our own. " +
-    "Fast quotes, honest pricing, and work we stand behind.",
+    "Bowman Electric Inc is a Huntsville electrician. Thomas Bowman. Address in the brief: 14038 Camden Cir SE, Huntsville, AL 35803. Lean residential work.",
+  heroLine: "A simple place to call Bowman Electric — Huntsville residential electrical.",
+  ctaPrimary: "Call (256) 880-3061",
+  ctaSecondary: null,
+  before: {
+    summary:
+      "No owned website in the brief. The Google Business Profile is reportedly unclaimed, so people looking online do not get a clear, callable page for this shop.",
+    url: null,
+  },
+  after: {
+    summary:
+      "This PREVIEW is a lean one-pager: name, residential focus, address from the brief, and a sticky tap-to-call / text bar for (256) 880-3061.",
+  },
+  proof: {
+    rating: 5.0,
+    count: 10,
+    source: "Google (directory-mirrored — not a Places verification)",
+    showStars: true,
+  },
+  extraProof: [],
+  notes: [],
+  seoTitle: "Bowman Electric Inc | Residential Electrician in Huntsville, AL",
+  seoDescription:
+    "PREVIEW concept for Bowman Electric Inc — lean residential electrician in Huntsville, AL. Call (256) 880-3061. Not a live client site.",
 };

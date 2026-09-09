@@ -3,19 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 
-// Mobile-only hamburger menu for the public header. Desktop uses the inline nav
-// in SiteNav; this renders only below the `sm` breakpoint. Closes on selection.
 type NavLink = { href: string; label: string };
 
 export function MobileNav({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
-
-  // Owner Login lives only in the mobile menu (desktop keeps the header lean).
-  const items: NavLink[] = [
-    ...links,
-    { href: "/request-quote", label: "Request a Quote" },
-    { href: "/login", label: "Owner Login" },
-  ];
 
   return (
     <div className="sm:hidden">
@@ -54,7 +45,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
       {open && (
         <div className="absolute inset-x-0 top-full z-50 border-b border-line bg-app shadow-lg">
           <nav className="mx-auto flex max-w-5xl flex-col px-4 py-2">
-            {items.map((l) => (
+            {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
