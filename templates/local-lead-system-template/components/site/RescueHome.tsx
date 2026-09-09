@@ -7,7 +7,11 @@ import { EstimateForm } from "./EstimateForm";
 export function RescueHome() {
   const tel = toTelHref(business.phone);
   const addressLine = business.address
-    ? `${business.address.street}, ${business.address.city}, ${business.address.region} ${business.address.postalCode}`
+    ? [
+        business.address.street,
+        business.address.city,
+        `${business.address.region}${business.address.postalCode ? ` ${business.address.postalCode}` : ""}`,
+      ].join(", ")
     : null;
 
   return (
