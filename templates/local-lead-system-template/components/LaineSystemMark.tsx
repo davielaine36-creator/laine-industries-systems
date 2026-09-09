@@ -6,7 +6,7 @@ export function LaineSystemMark() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed bottom-4 right-4 z-20 select-none text-left leading-tight"
+      className="pointer-events-none fixed bottom-20 right-4 z-20 hidden select-none text-left leading-tight sm:block"
     >
       <div className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted/40">
         Laine HQ
