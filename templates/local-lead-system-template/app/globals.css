@@ -18,6 +18,10 @@
   --brand-light: 19 78 74; /* deep teal for subtle tints */
 }
 
+html {
+  scroll-padding-top: 7.5rem;
+}
+
 body {
   @apply bg-app text-ink antialiased;
 }

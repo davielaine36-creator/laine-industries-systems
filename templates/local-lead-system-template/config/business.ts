@@ -1,8 +1,6 @@
 // ----------------------------------------------------------------------------
-// PER-CLIENT CUSTOMIZATION
-// This is the one file you edit to rebrand the public site for a new client.
-// Logo/colors/copy/services all flow from here. The data side is tied to the
-// business row in Supabase via NEXT_PUBLIC_BUSINESS_ID.
+// PER-CLIENT CUSTOMIZATION — Website Rescue PREVIEW
+// Investigator brief only. Do not invent ratings, addresses, emails, or claims.
 // ----------------------------------------------------------------------------
 
 export interface ServiceItem {
@@ -10,13 +8,53 @@ export interface ServiceItem {
   description: string;
 }
 
+export interface Person {
+  name: string;
+  role: string;
+}
+
+export interface PostalAddress {
+  street: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  /** "brief" = verified enough for on-page + JSON-LD. "directory" = cite only. */
+  source: "brief" | "directory";
+}
+
+export interface ReviewProof {
+  rating: number;
+  count: number;
+  /** Honest source label, e.g. "Birdeye (Google-labeled)". */
+  source: string;
+  showStars: boolean;
+}
+
+export interface HoursSpec {
+  "@type": "OpeningHoursSpecification";
+  dayOfWeek: string[];
+  opens: string;
+  closes: string;
+}
+
+export interface BeforeAfter {
+  summary: string;
+  url?: string | null;
+}
+
 export interface BusinessConfig {
   name: string;
   tagline: string;
   phone: string;
-  email: string;
+  /** E.164 for tel:/sms: */
+  phoneTel: string;
+  email: string | null;
   city: string;
-  /** Brand colors as "R G B" strings (consumed by app/globals.css variables). */
+  serviceArea: string;
+  address: PostalAddress | null;
+  hours: string | null;
+  hoursSpec: HoursSpec | null;
+  people: Person[];
   colors: {
     brand: string;
     brandDark: string;
@@ -24,43 +62,65 @@ export interface BusinessConfig {
   };
   services: ServiceItem[];
   about: string;
+  heroLine: string;
+  ctaPrimary: string;
+  ctaSecondary: string | null;
+  before: BeforeAfter;
+  after: BeforeAfter;
+  proof: ReviewProof | null;
+  extraProof: string[];
+  notes: string[];
+  seoTitle: string;
+  seoDescription: string;
 }
 
 export const business: BusinessConfig = {
-  name: "Demo Pressure Washing Co.",
-  tagline: "Driveways, decks, and exteriors — done right, on time.",
-  phone: "(555) 123-4567",
-  email: "hello@example.com",
-  city: "Springfield",
+  name: "A-1 Electric Company Inc",
+  tagline: "Electrician serving the Madison / Huntsville area.",
+  phone: "(256) 325-5284",
+  phoneTel: "+12563255284",
+  email: null,
+  city: "Madison / Huntsville",
+  serviceArea: "Madison / Huntsville, AL",
+  address: null,
+  hours: null,
+  hoursSpec: null,
+  people: [{ name: "Terry Farris", role: "President" }],
   colors: {
-    // "R G B" strings. Default is a teal accent tuned for the dark theme.
-    brand: "20 184 166",
-    brandDark: "13 148 136",
-    brandLight: "19 78 74",
+    brand: "251 146 60",
+    brandDark: "234 88 12",
+    brandLight: "67 32 10",
   },
   services: [
     {
-      title: "Driveway & Concrete",
-      description:
-        "Remove years of dirt, oil, and grime from driveways, walkways, and patios.",
-    },
-    {
-      title: "House & Siding Wash",
-      description:
-        "Gentle soft-washing that lifts mildew and restores your exterior safely.",
-    },
-    {
-      title: "Decks & Fences",
-      description:
-        "Bring wood back to life and prep surfaces for sealing or staining.",
-    },
-    {
-      title: "Commercial Exteriors",
-      description:
-        "Storefronts, lots, and dumpster pads kept clean on a schedule.",
+      title: "Electrical work",
+      description: "Electrical contractor serving the Madison / Huntsville area.",
     },
   ],
   about:
-    "We're a local, owner-operated crew that treats every property like our own. " +
-    "Fast quotes, honest pricing, and work we stand behind.",
+    "A-1 Electric Company Inc serves the Madison / Huntsville area. President: Terry Farris. Street address is omitted — the brief has conflicting, unverified lines.",
+  heroLine:
+    "Call A-1 Electric Company Inc — their own named page, not a mis-linked directory site.",
+  ctaPrimary: "Call (256) 325-5284",
+  ctaSecondary: null,
+  before: {
+    summary:
+      "No owned website in the brief. Some directories mis-link an unrelated a1electric.com. That site is not this company and is not linked here.",
+    url: null,
+  },
+  after: {
+    summary:
+      "This PREVIEW is a named one-pager for A-1 Electric Company Inc (Madison / Huntsville) with tap-to-call for (256) 325-5284 — so the shop is findable as itself.",
+  },
+  proof: null,
+  extraProof: [
+    "BestPros directory snippets appear in the brief. No verified star rating is included.",
+    "BBB is not accredited (from the brief). No BBB seal or grade is shown.",
+  ],
+  notes: [
+    "Street address omitted: brief lists conflicting unverified lines (7009 Wall Triana vs 107 Castle Dr).",
+  ],
+  seoTitle: "A-1 Electric Company Inc | Electrician in Madison / Huntsville, AL",
+  seoDescription:
+    "PREVIEW concept for A-1 Electric Company Inc — electrician in the Madison / Huntsville area. Call (256) 325-5284. Not a live client site.",
 };
