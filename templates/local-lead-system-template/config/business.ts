@@ -91,7 +91,7 @@ export const business: BusinessConfig = {
   },
   hours: null,
   hoursSpec: null,
-  people: [{ name: "Thomas Bowman", role: "Owner" }],
+  people: [{ name: "Thomas Bowman", role: "Named in brief" }],
   colors: {
     brand: "52 211 153",
     brandDark: "16 185 129",
