@@ -1,8 +1,6 @@
 // ----------------------------------------------------------------------------
-// PER-CLIENT CUSTOMIZATION
-// This is the one file you edit to rebrand the public site for a new client.
-// Logo/colors/copy/services all flow from here. The data side is tied to the
-// business row in Supabase via NEXT_PUBLIC_BUSINESS_ID.
+// PER-CLIENT CUSTOMIZATION — Website Rescue PREVIEW
+// Investigator brief only. Do not invent ratings, addresses, emails, or claims.
 // ----------------------------------------------------------------------------
 
 export interface ServiceItem {
@@ -10,13 +8,53 @@ export interface ServiceItem {
   description: string;
 }
 
+export interface Person {
+  name: string;
+  role: string;
+}
+
+export interface PostalAddress {
+  street: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  /** "brief" = verified enough for on-page + JSON-LD. "directory" = cite only. */
+  source: "brief" | "directory";
+}
+
+export interface ReviewProof {
+  rating: number;
+  count: number;
+  /** Honest source label, e.g. "Birdeye (Google-labeled)". */
+  source: string;
+  showStars: boolean;
+}
+
+export interface HoursSpec {
+  "@type": "OpeningHoursSpecification";
+  dayOfWeek: string[];
+  opens: string;
+  closes: string;
+}
+
+export interface BeforeAfter {
+  summary: string;
+  url?: string | null;
+}
+
 export interface BusinessConfig {
   name: string;
   tagline: string;
   phone: string;
-  email: string;
+  /** E.164 for tel:/sms: */
+  phoneTel: string;
+  email: string | null;
   city: string;
-  /** Brand colors as "R G B" strings (consumed by app/globals.css variables). */
+  serviceArea: string;
+  address: PostalAddress | null;
+  hours: string | null;
+  hoursSpec: HoursSpec | null;
+  people: Person[];
   colors: {
     brand: string;
     brandDark: string;
@@ -24,43 +62,101 @@ export interface BusinessConfig {
   };
   services: ServiceItem[];
   about: string;
+  heroLine: string;
+  ctaPrimary: string;
+  ctaSecondary: string | null;
+  before: BeforeAfter;
+  after: BeforeAfter;
+  proof: ReviewProof | null;
+  extraProof: string[];
+  notes: string[];
+  seoTitle: string;
+  seoDescription: string;
 }
 
 export const business: BusinessConfig = {
-  name: "Demo Pressure Washing Co.",
-  tagline: "Driveways, decks, and exteriors — done right, on time.",
-  phone: "(555) 123-4567",
-  email: "hello@example.com",
-  city: "Springfield",
+  name: "ACW Electric LLC",
+  tagline: "Residential and commercial electrical work in the Huntsville area.",
+  phone: "(256) 429-9114",
+  phoneTel: "+12564299114",
+  email: "acwelectric.office@gmail.com",
+  city: "Huntsville",
+  serviceArea: "Huntsville, AL",
+  address: {
+    street: "3054 Leeman Ferry Rd SW",
+    city: "Huntsville",
+    region: "AL",
+    postalCode: "",
+    source: "directory",
+  },
+  hours: null,
+  hoursSpec: null,
+  people: [],
   colors: {
-    // "R G B" strings. Default is a teal accent tuned for the dark theme.
-    brand: "20 184 166",
-    brandDark: "13 148 136",
-    brandLight: "19 78 74",
+    brand: "96 165 250",
+    brandDark: "59 130 246",
+    brandLight: "30 58 95",
   },
   services: [
     {
-      title: "Driveway & Concrete",
-      description:
-        "Remove years of dirt, oil, and grime from driveways, walkways, and patios.",
+      title: "Residential & commercial",
+      description: "Electrical work for homes and commercial properties.",
     },
     {
-      title: "House & Siding Wash",
-      description:
-        "Gentle soft-washing that lifts mildew and restores your exterior safely.",
+      title: "Panels",
+      description: "Electrical panel work.",
     },
     {
-      title: "Decks & Fences",
-      description:
-        "Bring wood back to life and prep surfaces for sealing or staining.",
+      title: "LED",
+      description: "LED lighting work.",
     },
     {
-      title: "Commercial Exteriors",
-      description:
-        "Storefronts, lots, and dumpster pads kept clean on a schedule.",
+      title: "Generators",
+      description: "Generator electrical work.",
+    },
+    {
+      title: "Hot tubs",
+      description: "Electrical work for hot tubs.",
+    },
+    {
+      title: "New construction",
+      description: "Electrical work for new construction.",
+    },
+    {
+      title: "Marine / dock",
+      description: "Marine and dock electrical work.",
+    },
+    {
+      title: "Veteran-owned",
+      description: "Veteran-owned electrical contractor (from the brief).",
     },
   ],
   about:
-    "We're a local, owner-operated crew that treats every property like our own. " +
-    "Fast quotes, honest pricing, and work we stand behind.",
+    "ACW Electric LLC is a veteran-owned electrician serving residential and commercial work in the Huntsville area.",
+  heroLine:
+    "A clearer Huntsville electrician page — spelled correctly, with a callable number.",
+  ctaPrimary: "Call (256) 429-9114",
+  ctaSecondary: "Free estimate",
+  before: {
+    summary:
+      "The current WordPress/Bootstrap site reads dated. Public title/schema still show “Just another WordPress site” and the misspelling “Hunsville,” which weakens trust on a first visit.",
+    url: "https://www.acwelectrichuntsville.com/",
+  },
+  after: {
+    summary:
+      "This PREVIEW uses Huntsville spelled correctly, a real page title, tap-to-call, and LocalBusiness JSON-LD built only from verified brief fields — no place_id.",
+  },
+  proof: {
+    rating: 4.6,
+    count: 19,
+    source: "Birdeye",
+    showStars: true,
+  },
+  extraProof: [],
+  notes: [
+    "Street line 3054 Leeman Ferry Rd SW is directory-sourced in the brief — not a Google Places verification. Omitted from JSON-LD.",
+  ],
+  seoTitle: "ACW Electric LLC | Electrician in Huntsville, AL",
+  seoDescription:
+    "PREVIEW concept for ACW Electric LLC — electrician in Huntsville, AL. Call (256) 429-9114 or request a free estimate. Not a live client site.",
 };
